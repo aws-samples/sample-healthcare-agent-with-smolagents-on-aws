@@ -1,0 +1,11 @@
+ddgs
+smolagents
+transformers
+torch
+boto3
+opensearch-py
+requests-aws4auth
+sagemaker
+numpy
+pathlib
+streamlit
