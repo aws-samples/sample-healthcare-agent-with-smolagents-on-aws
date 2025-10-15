@@ -245,6 +245,14 @@ For issues and questions:
 - **Streamlit**: Web application framework
 - **OpenSearch**: Vector search capabilities
 
+## Security
+
+See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
+
+## License
+
+This library is licensed under the MIT-0 License. See the LICENSE file.
+
 ---
 
 **Built with ❤️ for healthcare AI innovation**
