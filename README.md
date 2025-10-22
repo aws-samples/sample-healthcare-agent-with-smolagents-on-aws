@@ -142,7 +142,6 @@ smolagents-healthcare-aws/
 │   ├── 🔬 phase_12_sagemaker_utilities/ # SageMaker utilities
 │   ├── ▶️  phase_13_execution/         # Main entry point
 │   └── 📱 streamlit_demo/             # Web interface
-└── generate_remaining_phases.py                      # Development utility
 ```
 
 ## 🏥 Sample Medical Queries
