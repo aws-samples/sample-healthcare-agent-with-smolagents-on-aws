@@ -52,7 +52,7 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
   > **✅ Implementation**: Using sultan/BioM-ELECTRA-Large-SQuAD2 fine-tuned for medical Q&A with enhanced fallback logic
 - **🧠 Amazon Bedrock**: Claude API for advanced medical analysis
 - **🔧 MCP Server**: Hugging Face Model Context Protocol integration
-- **🔍 Amazon OpenSearch**: Vector similarity search for medical knowledge
+- **🔍 Amazon OpenSearch Service**: Vector similarity search for medical knowledge
 
 ## Prerequisites
 
@@ -69,9 +69,9 @@ Request access to the following Amazon Bedrock foundation models using the [offi
 ### 2. AWS Services Setup
 
 Ensure you have appropriate permissions and access to:
-- **Amazon SageMaker**: For BioM-ELECTRA QA endpoint deployment
+- **Amazon SageMaker AI**: For BioM-ELECTRA QA endpoint deployment
 - **Amazon Bedrock**: For Claude API access
-- **Amazon OpenSearch**: For vector similarity search
+- **Amazon OpenSearch Service**: For vector similarity search
 - **IAM Roles**: Appropriate permissions for service access
 
 ## Deployment
@@ -177,9 +177,9 @@ The system provides educational information about common medications for demonst
 
 ### AWS Services Required
 
-- **Amazon SageMaker**: For BioM-ELECTRA QA endpoint (optional)
+- **Amazon SageMaker AI**: For BioM-ELECTRA QA endpoint (optional)
 - **Amazon Bedrock**: For Claude API access
-- **Amazon OpenSearch**: For vector similarity search (optional)
+- **Amazon OpenSearch Service**: For vector similarity search (optional)
 - **IAM Roles**: Appropriate permissions for service access
 
 ## 🌟 Key Features
