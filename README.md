@@ -1,6 +1,6 @@
-# Healthcare AI Agent - Multi-Model SmoLAgents Framework on AWS
+# Sample Healthcare AI Agent with SmoLAgents Framework on AWS
 
-A production-ready Healthcare AI Agent leveraging multiple AI models through Hugging Face SmoLAgents framework with AWS cloud services integration.
+A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face SmoLAgents framework with AWS cloud services integration for educational and demonstration purposes.
 
 ## 🏗️ Architecture Overview
 
@@ -54,16 +54,29 @@ A production-ready Healthcare AI Agent leveraging multiple AI models through Hug
 - **🔧 MCP Server**: Hugging Face Model Context Protocol integration
 - **🔍 Amazon OpenSearch**: Vector similarity search for medical knowledge
 
-## 🚀 Quick Start
+## Prerequisites
 
-### Prerequisites
+Please complete the following steps in your AWS account before deployment.
 
-- Python 3.8+
-- AWS Account with configured credentials
-- SageMaker endpoint deployed (optional)
-- OpenSearch domain (optional)
+### 1. Request Amazon Bedrock model access
 
-### Installation
+Request access to the following Amazon Bedrock foundation models using the [official documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html).
+
+- Anthropic Claude 3.5 Sonnet
+- Anthropic Claude 3.5 Sonnet v2
+- Anthropic Claude 3 Sonnet
+
+### 2. AWS Services Setup
+
+Ensure you have appropriate permissions and access to:
+- **Amazon SageMaker**: For BioM-ELECTRA QA endpoint deployment
+- **Amazon Bedrock**: For Claude API access
+- **Amazon OpenSearch**: For vector similarity search
+- **IAM Roles**: Appropriate permissions for service access
+
+## Deployment
+
+### Local Development Setup
 
 1. **Clone the repository**
    ```bash
@@ -106,12 +119,6 @@ jupyter lab SmoLAgents_SageMaker_MCP_Bedrock_Opensearch.ipynb
 python SmoLAgents_SageMaker_MCP_Bedrock_Opensearch.py
 ```
 
-**Organized Development:**
-```bash
-cd healthcare_ai_agent/phase_13_execution
-python main.py
-```
-
 ## 📁 Project Structure
 
 ```
@@ -138,21 +145,23 @@ smolagents-healthcare-aws/
 └── generate_remaining_phases.py                      # Development utility
 ```
 
-## 🏥 Supported Medical Queries
+## 🏥 Sample Medical Queries
 
-The system provides information about:
+The system provides educational information about common medications for demonstration purposes:
 
-- **Medications**: Metformin, Lisinopril, Atorvastatin, Amlodipine, Omeprazole, Simvastatin
-- **Drug Information**: About the drug, side effects, monitoring requirements
-- **Medical Analysis**: Comprehensive responses via multiple AI models
+- **Sample Medications**: Metformin, Lisinopril, Atorvastatin, Amlodipine, Omeprazole, Simvastatin
+- **Query Types**: General information, side effects, monitoring requirements
+- **Educational Analysis**: Responses via multiple AI models for comparison
 
-### Example Queries (about/ side effects/ monitoring requirements) for the above medications
+### Example Educational Queries
 
 ```
 "What are the side effects of metformin?"
 "Tell me about lisinopril"
 "What should I monitor when taking atorvastatin?"
 ```
+
+> **Note**: All responses are for educational purposes only and should not be used for medical decision-making.
 
 ## 🔧 Configuration
 
@@ -175,28 +184,28 @@ The system provides information about:
 
 ## 🌟 Key Features
 
-- ✅ **Multi-Model Responses**: Compare outputs from SageMaker, MCP, and Bedrock
+- ✅ **Multi-Model Responses**: Compare outputs from SageMaker, MCP, and Bedrock for educational purposes
 - ✅ **Smart Fallbacks**: MCP uses built-in medical knowledge base, SageMaker/Bedrock fallback to curated knowledge when unavailable
-- ✅ **Vector Context**: Relevant medical information retrieval
-- ✅ **Medical Disclaimers**: Professional healthcare guidance
-- ✅ **Production Ready**: Environment variable configuration
-- ✅ **Container Support**: Docker deployment capabilities
-- ✅ **Interactive UI**: User-friendly Streamlit interface
+- ✅ **Vector Context**: Relevant medical information retrieval for demonstration
+- ✅ **Educational Disclaimers**: Clear guidance on educational vs. clinical use
+- ✅ **Sample Configuration**: Environment variable configuration examples
+- ✅ **Container Support**: Docker deployment capabilities for testing
+- ✅ **Interactive UI**: User-friendly Streamlit interface for demonstrations
 
 ## 📋 Current Deployment Status
 
-- ✅ **SageMaker Endpoint**: Deployed with BioM-ELECTRA QA model
-- ✅ **Bedrock Claude**: Available via API
-- ✅ **OpenSearch Vector Store**: Configured and operational
-- ⚠️ **MCP Container**: Not deployed - uses local fallback logic
-  > **Note**: MCP functionality works via built-in medical knowledge base. Container deployment available in `phase_10_container_deployment/` if needed.
+- ✅ **SageMaker Endpoint**: Sample deployment with BioM-ELECTRA QA model
+- ✅ **Bedrock Claude**: Available via API for demonstrations
+- ✅ **OpenSearch Vector Store**: Configured for educational examples
+- ⚠️ **MCP Container**: Not deployed - uses local fallback logic for demonstrations
+  > **Note**: MCP functionality works via built-in medical knowledge base. Container deployment available in `phase_10_container_deployment/` for testing purposes.
 
 ## 🔒 Security & Compliance
 
-- **Medical Disclaimer**: Educational purposes only
-- **Data Privacy**: No patient data storage
-- **AWS Security**: Leverages AWS IAM and service security
-- **Input Validation**: Query sanitization and length limits
+- **Educational Purpose**: For demonstration and learning only
+- **No Patient Data**: No storage or processing of actual patient information
+- **AWS Security**: Leverages AWS IAM and service security best practices
+- **Input Validation**: Query sanitization and length limits implemented
 
 ## 🚀 Deployment Options
 
@@ -205,54 +214,46 @@ The system provides information about:
 streamlit run healthcare_ai_agent/streamlit_demo/healthcare_app.py
 ```
 
-### Docker Container
+### Docker Container (for testing)
 ```bash
 # Build container (implementation in phase_10)
 docker build -t healthcare-agent .
 docker run -p 8501:8501 healthcare-agent
 ```
 
-### AWS ECS Deployment
-See `phase_10_container_deployment/` for ECS deployment scripts.
+### AWS ECS Deployment (sample)
+See `phase_10_container_deployment/` for sample ECS deployment scripts.
 
-## 🤝 Contributing
+## Contributing Guidelines
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
+### Setting Up Your Development Environment
 
-## 📄 License
+1. Fork the repository to your GitHub account. Ensure the fork remains public during development and testing.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+2. Clone your forked repository to your local machine.
 
-## ⚠️ Medical Disclaimer
+3. Follow the project's coding standards and guidelines.
 
-**IMPORTANT**: This application is for educational and demonstration purposes only. The information provided should not be used as a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of qualified healthcare providers with any questions regarding medical conditions or treatments.
+4. Ensure all changes maintain the educational and demonstration focus.
 
-## 🆘 Support
+### Submitting a Pull Request
 
-For issues and questions:
-- Create an issue in this repository
-- Check the documentation in each phase folder
-- Review the Jupyter notebook for detailed implementation
+1. Create a new branch in your forked repository for your changes.
 
-## 🏆 Acknowledgments
+2. Implement your changes, following the project's coding standards and guidelines.
 
-- **Hugging Face**: SmoLAgents framework, model hosting, and MCP server integration
-- **Amazon Web Services**: Cloud infrastructure and AI services
-- **Streamlit**: Web application framework
-- **OpenSearch**: Vector search capabilities
+3. Commit your changes with clear, concise commit messages.
 
-## Security
+4. Push your branch to your forked repository on GitHub.
 
-See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
+5. Open a pull request with a clear description of your changes.
+
+6. Be prepared to address any feedback during the code review process.
 
 ## License
 
-This library is licensed under the MIT-0 License. See the LICENSE file.
+This project is licensed under the MIT-0 License. See the LICENSE file.
 
----
+## Legal Notes
 
-**Built with ❤️ for healthcare AI innovation**
+**<span style="color:RED">Important</span>**: This solution is for demonstrative purposes only. It is not for clinical use and is not a substitute for professional medical advice, diagnosis, or treatment. **The associated notebooks, including the trained model and sample data, are not intended for production.** It is each customers' responsibility to determine whether they are subject to HIPAA, and if so, how best to comply with HIPAA and its implementing regulations. Before using AWS in connection with protected health information, customers must enter an AWS Business Associate Addendum (BAA) and follow its configuration requirements.
