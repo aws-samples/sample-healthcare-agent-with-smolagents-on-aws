@@ -26,7 +26,7 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
         │             │             │
    ┌────▼────┐   ┌────▼────┐   ┌────▼────┐
    │SageMaker│   │Bedrock  │   │   MCP   │
-  |BioM-ELECTRA│  │ Claude  │    │  Server │
+  |BioM-ELECTRA│  │ Claude  │    │BioM-ELECTRA│
    └─────────┘   └─────────┘   └─────────┘
         │             │             │
         └─────────────┼─────────────┘
@@ -51,7 +51,7 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
 - **🔬 SageMaker Endpoint**: BioM-ELECTRA fine-tuned QA model for biomedical question answering
   > **✅ Implementation**: Using sultan/BioM-ELECTRA-Large-SQuAD2 fine-tuned for medical Q&A with enhanced fallback logic
 - **🧠 Amazon Bedrock**: Claude API for advanced medical analysis
-- **🔧 MCP Server**: Hugging Face Model Context Protocol integration
+- **🔧 MCP Server**: Hugging Face Model Context Protocol integration with BioM-ELECTRA model
 - **🔍 Amazon OpenSearch Service**: Vector similarity search for medical knowledge
 
 ## Prerequisites
