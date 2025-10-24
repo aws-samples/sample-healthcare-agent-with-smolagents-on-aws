@@ -170,7 +170,7 @@ The system provides educational information about common medications for demonst
 |----------|-------------|---------|
 | `AWS_REGION` | AWS region | `us-west-2` |
 | `SAGEMAKER_ENDPOINT_NAME` | SageMaker endpoint | `healthcare-qa-endpoint-1` |
-| `BEDROCK_MODEL_ID` | Bedrock model ID | `anthropic.claude-3-sonnet-20240229-v1:0` |
+| `BEDROCK_MODEL_ID` | Bedrock model ID | `anthropic.claude-3-5-sonnet-20241022-v2:0` |
 | `OPENSEARCH_DOMAIN` | OpenSearch domain | `healthcare-vector-store` |
 | `MCP_SERVICE_URL` | MCP server URL | `http://mcp-server-service:8080` |
 
@@ -204,7 +204,7 @@ The system provides educational information about common medications for demonst
 - **Educational Purpose**: For demonstration and learning only
 - **No Patient Data**: No storage or processing of actual patient information
 - **AWS Security**: Leverages AWS IAM and service security best practices
-- **Input Validation**: Query sanitization and length limits implemented
+- **Input Validation**: Input validation and query length limits implemented
 
 ## 🚀 Deployment Options
 
@@ -215,9 +215,8 @@ streamlit run healthcare_ai_agent/streamlit_demo/healthcare_app.py
 
 ### Docker Container (for testing)
 ```bash
-# Build container (implementation in phase_10)
-docker build -t healthcare-agent .
-docker run -p 8501:8501 healthcare-agent
+# Container deployment via AWS ECS (scripts in phase_10)
+# Requires Docker images: healthcare-agent:latest and mcp-server:latest
 ```
 
 ### AWS ECS Deployment (sample)
