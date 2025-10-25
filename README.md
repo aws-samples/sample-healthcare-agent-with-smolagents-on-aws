@@ -11,27 +11,27 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
               │   Streamlit   │
               │      UI       │
               └───────┬───────┘
-                      │
-              ┌───────▼───────┐
+                      ↕
+              ┌───────┴───────┐
               │ Healthcare AI │
               │     Agent     │
               └───────┬───────┘
-                      │
-              ┌───────▼───────┐
+                      ↕
+              ┌───────┴───────┐
               │  SmoLAgents   │
               │   Framework   │
               └───────┬───────┘
-                      │
+                      ↕
         ┌─────────────┼─────────────┐
-        │             │             │
-   ┌────▼────┐   ┌────▼────┐   ┌────▼────┐
+        ↕             ↕             ↕
+   ┌────┴────┐   ┌────┴────┐   ┌────┴────┐
    │SageMaker│   │Bedrock  │   │   MCP   │
-  |BioM-ELECTRA│  │ Claude  │    │BioM-ELECTRA│
-   └─────────┘   └─────────┘   └─────────┘
-        │             │             │
+ │BioM-ELECTRA│  │ Claude  │  │BioM-ELECTRA│
+   └────┬────┘   └────┬────┘   └────┬────┘
+        ↕             ↕             ↕
         └─────────────┼─────────────┘
-                      │
-              ┌───────▼───────┐
+                      ↕
+              ┌───────┴───────┐
               │  OpenSearch   │
               │ Vector Store  │
               └───────────────┘
@@ -41,8 +41,11 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
 1. **User** interacts with Streamlit UI
 2. **Healthcare Agent** processes the request
 3. **SmoLAgents Framework** orchestrates multiple models
-4. **AI Models** (SageMaker, Bedrock, MCP) generate responses
-5. **OpenSearch** provides vector context when relevant
+4. **OpenSearch** provides vector context to AI Models
+5. **AI Models** (SageMaker, Bedrock, MCP) generate contextual responses
+6. **Responses** flow back through SmoLAgents Framework
+7. **Healthcare Agent** delivers final response to User
+8. **User** receives enhanced medical information via Streamlit UI 
 
 **Components:**
 - **📱 Streamlit Interface**: Interactive web application (Entry Point)
