@@ -178,6 +178,7 @@ The system provides educational information about common medications for demonst
 | `BEDROCK_MODEL_ID` | Bedrock model ID | `anthropic.claude-3-5-sonnet-20241022-v2:0` |
 | `OPENSEARCH_DOMAIN` | OpenSearch domain | `healthcare-vector-store` |
 | `MCP_SERVICE_URL` | MCP server URL | `http://mcp-server-service:8080` |
+| `ECS_CLUSTER_NAME` | ECS cluster name | `healthcare-agent-cluster` |
 
 ### AWS Services Required
 
