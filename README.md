@@ -76,6 +76,7 @@ Ensure you have appropriate permissions and access to:
 - **Amazon SageMaker AI**: For BioM-ELECTRA QA endpoint deployment
 - **Amazon Bedrock**: For Claude API access
 - **Amazon OpenSearch Service**: For vector similarity search
+- **Amazon ECS**: For containerized deployment (optional)
 - **IAM Roles**: Appropriate permissions for service access
 
 ## Deployment
@@ -183,6 +184,7 @@ The system provides educational information about common medications for demonst
 - **Amazon SageMaker AI**: For BioM-ELECTRA QA endpoint (optional)
 - **Amazon Bedrock**: For Claude API access
 - **Amazon OpenSearch Service**: For vector similarity search (optional)
+- **Amazon ECS**: For containerized deployment (optional)
 - **IAM Roles**: Appropriate permissions for service access
 
 ## 🌟 Key Features
