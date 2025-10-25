@@ -51,6 +51,7 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
 - **📱 Streamlit Interface**: Interactive web application (Entry Point)
 - **🏥 Healthcare AI Agent**: Main orchestrator
 - **🤖 SmoLAgents Framework**: Agentic AI with code execution capabilities
+  > **✅ Tools**: DuckDuckGoSearchTool available for supplemental information when needed
 - **🔬 SageMaker Endpoint**: BioM-ELECTRA fine-tuned QA model for biomedical question answering
   > **✅ Implementation**: Using sultan/BioM-ELECTRA-Large-SQuAD2 fine-tuned for medical Q&A with enhanced fallback logic
 - **🧠 Amazon Bedrock**: Claude API for advanced medical analysis
