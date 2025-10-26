@@ -211,7 +211,7 @@ The system provides educational information about common medications for demonst
 - **Educational Purpose**: For demonstration and learning only
 - **No Patient Data**: No storage or processing of actual patient information
 - **AWS Security**: Leverages AWS IAM and service security best practices
-- **Input Validation**: Input validation and query length limits implemented
+- **Input/Output Processing**: Input validation, query length limits, and response formatting implemented
 
 ## 🚀 Deployment Options
 
