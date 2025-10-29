@@ -1,6 +1,6 @@
 ###### PHASE 10: CONTAINER DEPLOYMENT MANAGER
 
-class ProductionContainerDeploymentManager:
+class SampleContainerDeploymentManager:
     def __init__(self, region_name=None):
         self.region_name = region_name or AWS_REGION
         self.ecs_client = boto3.client('ecs', region_name=self.region_name)

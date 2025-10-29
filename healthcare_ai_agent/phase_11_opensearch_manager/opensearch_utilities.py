@@ -1,6 +1,6 @@
 ###### PHASE 11: OPENSEARCH MANAGER
 
-class ProductionOpenSearchManager:
+class SampleOpenSearchManager:
     def __init__(self, domain_name=None, region_name=None):
         self.domain_name = domain_name or OPENSEARCH_DOMAIN
         self.region_name = region_name or AWS_REGION
@@ -8,7 +8,7 @@ class ProductionOpenSearchManager:
         self.client = None
 
     def initialize_and_index(self):
-        vector_store = ProductionOpenSearchVectorStore(self.domain_name, self.region_name)
+        vector_store = SampleOpenSearchVectorStore(self.domain_name, self.region_name)
 
         if vector_store.initialize_client():
             print("✅ OpenSearch client initialized")

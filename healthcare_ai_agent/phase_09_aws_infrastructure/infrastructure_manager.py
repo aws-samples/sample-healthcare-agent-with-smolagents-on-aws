@@ -1,6 +1,6 @@
 ###### PHASE 9: AWS INFRASTRUCTURE MANAGER
 
-class ProductionAWSInfrastructureManager:
+class SampleAWSInfrastructureManager:
     def __init__(self, region_name=None):
         self.region_name = region_name or AWS_REGION
         self.ecs_client = boto3.client('ecs', region_name=self.region_name)

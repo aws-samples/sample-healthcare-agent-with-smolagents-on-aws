@@ -4,7 +4,7 @@ from opensearchpy import OpenSearch, RequestsHttpConnection
 from requests_aws4auth import AWS4Auth
 import boto3
 
-class ProductionOpenSearchVectorStore:
+class SampleOpenSearchVectorStore:
     def __init__(self, domain_name=None, region_name=None):
         from phase_01_config.environment_setup import OPENSEARCH_DOMAIN, AWS_REGION, OPENSEARCH_INDEX
         

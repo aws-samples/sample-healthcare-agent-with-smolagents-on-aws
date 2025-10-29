@@ -1,7 +1,7 @@
 ###### PHASE 8: ENHANCED MAIN FUNCTION WITH FULL INFRASTRUCTURE
 
 def enhanced_main():
-    print("🚀 Production Containerized Healthcare Agent - Complete Infrastructure")
+    print("🚀 Sample Containerized Healthcare Agent - Complete Infrastructure")
     print("🐳 Environment Variable Parameterized + Local MCP + AWS Infrastructure")
     print("="*80)
 
@@ -30,7 +30,7 @@ def enhanced_main():
     if choice == "1":
         # Deploy AWS Infrastructure
         print("🏗️ Deploying AWS Infrastructure")
-        infra_manager = ProductionAWSInfrastructureManager()
+        infra_manager = SampleAWSInfrastructureManager()
         infrastructure_info = infra_manager.deploy_infrastructure()
 
         if infrastructure_info:
@@ -65,7 +65,7 @@ def enhanced_main():
         }
 
         # Deploy containers
-        container_manager = ProductionContainerDeploymentManager()
+        container_manager = SampleContainerDeploymentManager()
         deployment_info = container_manager.deploy_containers(infrastructure_info)
 
         if deployment_info:
@@ -79,12 +79,12 @@ def enhanced_main():
         # Initialize OpenSearch and index medical knowledge
         print("🔍 Initializing OpenSearch and Indexing Medical Knowledge")
 
-        opensearch_manager = ProductionOpenSearchManager()
+        opensearch_manager = SampleOpenSearchManager()
         if opensearch_manager.initialize_and_index():
             print("✅ OpenSearch initialized and medical knowledge indexed!")
 
             # Test search
-            vector_store = ProductionOpenSearchVectorStore()
+            vector_store = SampleOpenSearchVectorStore()
             if vector_store.initialize_client():
                 test_query = "metformin side effects"
                 results = vector_store.search_similar(test_query, size=2)
@@ -100,7 +100,7 @@ def enhanced_main():
 
     elif choice == "5":
         # Interactive 3-model demo
-        production_interactive_healthcare_assistant()
+        sample_interactive_healthcare_assistant()
 
     elif choice == "6":
         # Test all components
@@ -108,7 +108,7 @@ def enhanced_main():
         print("-" * 50)
 
         # Test OpenSearch
-        vector_store = ProductionOpenSearchVectorStore()
+        vector_store = SampleOpenSearchVectorStore()
         if vector_store.initialize_client():
             print("✅ OpenSearch: Connected")
         else:
@@ -161,7 +161,7 @@ def enhanced_main():
         print("🔍 3-MODEL COMPARISON TEST")
 
         # Initialize vector store
-        vector_store = ProductionOpenSearchVectorStore()
+        vector_store = SampleOpenSearchVectorStore()
         vector_store_available = vector_store.initialize_client()
 
         if vector_store_available:
@@ -170,7 +170,7 @@ def enhanced_main():
             print("⚠️ OpenSearch not available - testing without vector store")
             vector_store = None
 
-        agent = ProductionTripleHealthcareAgent(vector_store=vector_store if vector_store_available else None)
+        agent = SampleTripleHealthcareAgent(vector_store=vector_store if vector_store_available else None)
 
         test_query = input("Enter your medical question for comparison: ").strip()[:100]
 
@@ -198,7 +198,7 @@ def enhanced_main():
 
     elif choice == "9":
         # Test OpenSearch connection
-        vector_store = ProductionOpenSearchVectorStore()
+        vector_store = SampleOpenSearchVectorStore()
         if vector_store.initialize_client():
             print("✅ OpenSearch connection successful")
 

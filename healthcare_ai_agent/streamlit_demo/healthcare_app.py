@@ -1,6 +1,6 @@
 """
-Streamlit Healthcare AI Agent - Hugging Face SmoLAgents Framework
-Hugging Face SmoLAgents + Amazon SageMaker Endpoint + Hugging Face MCP Server + Amazon Bedrock Claude API + Amazon OpenSearch Service
+Streamlit Healthcare AI Agent - Hugging Face Smolagents Framework
+Hugging Face Smolagents + Amazon SageMaker Endpoint + Hugging Face MCP Server + Amazon Bedrock Claude API + Amazon OpenSearch Service
 Based on Container_SageMaker_MCP_Bedrock_OpenSearch.ipynb
 """
 
@@ -21,7 +21,7 @@ except ImportError:
 
 # Streamlit configuration
 st.set_page_config(
-    page_title="Healthcare AI Agent - SmoLAgents Framework",
+    page_title="Healthcare AI Agent - Smolagents Framework",
     page_icon="🏥",
     layout="wide"
 )
@@ -29,7 +29,7 @@ st.set_page_config(
 # AWS Configuration
 REGION = "us-west-2"
 SAGEMAKER_ENDPOINT_NAME = "healthcare-qa-endpoint-1"
-BEDROCK_MODEL_ID = "anthropic.claude-3-sonnet-20240229-v1:0"
+BEDROCK_MODEL_ID = os.getenv('BEDROCK_MODEL_ID', 'anthropic.claude-3-5-sonnet-20241022-v2:0')
 OPENSEARCH_DOMAIN = "healthcare-vector-store"
 OPENSEARCH_INDEX = "medical-knowledge"
 MCP_SERVICE_URL = os.getenv('MCP_SERVICE_URL', 'http://mcp-server-service:8080')
@@ -167,8 +167,8 @@ class OpenSearchVectorStore:
             
         return None
 
-# Production Healthcare Models (from Phase_5_Complete_All_Fixed.py)
-class ProductionSageMakerEndpointModel:
+# Sample Healthcare Models (from Phase_5_Complete_All_Fixed.py)
+class SampleSageMakerEndpointModel:
     def __init__(self, endpoint_name=None, vector_store=None):
         self.endpoint_name = endpoint_name or SAGEMAKER_ENDPOINT_NAME
         # Use AWS profile from environment
@@ -296,7 +296,7 @@ class ProductionSageMakerEndpointModel:
         
         return "I don't have specific information about this query. Please consult a healthcare professional for medical advice."
 
-class ProductionMCPServerModel:
+class SampleMCPServerModel:
     def __init__(self, vector_store=None):
         self.vector_store = vector_store
         self.mcp_service_url = MCP_SERVICE_URL
@@ -384,7 +384,7 @@ class ProductionMCPServerModel:
         
         return "I don't have specific information about this query. Please consult a healthcare professional for medical advice."
 
-class ProductionBedrockClaudeModel:
+class SampleBedrockClaudeModel:
     def __init__(self, model_id=None, vector_store=None):
         self.model_id = model_id or BEDROCK_MODEL_ID
         self.vector_store = vector_store
@@ -524,22 +524,22 @@ def get_vector_store():
 @st.cache_resource
 def get_sagemaker_model():
     """Initialize and return SageMaker model"""
-    return ProductionSageMakerEndpointModel()
+    return SampleSageMakerEndpointModel()
 
 @st.cache_resource
 def get_mcp_model():
     """Initialize and return MCP Server model"""
-    return ProductionMCPServerModel()
+    return SampleMCPServerModel()
 
 @st.cache_resource
 def get_bedrock_model():
     """Initialize and return Bedrock model"""
-    return ProductionBedrockClaudeModel()
+    return SampleBedrockClaudeModel()
 
 # Streamlit App
 def main():
     st.title("🏥 Healthcare AI Agent - Multi-Model Healthcare Framework")
-    st.markdown('<p style="color: #1f77b4; font-weight: bold; font-size: 16px;">Production Architecture using Hugging Face SmoLAgents Framework + Amazon SageMaker AI + Hugging Face MCP Server + Amazon Bedrock + Amazon OpenSearch Service (Vector Store)</p>', unsafe_allow_html=True)
+    st.markdown('<p style="color: #1f77b4; font-weight: bold; font-size: 16px;">Sample Implementation using Hugging Face smolagents Framework + Amazon SageMaker AI + Hugging Face MCP Server + Amazon Bedrock + Amazon OpenSearch Service (Vector Store)</p>', unsafe_allow_html=True)
     
     st.warning("⚠️ **Medical Disclaimer**: This information is for educational purposes only and should not replace professional medical advice. Always consult with a qualified healthcare provider for medical decisions.")
 
@@ -672,7 +672,7 @@ def main():
         **Key Features:**
         - Real-time model switching and comparison
         - Consistent medical information across models
-        - Production-ready AWS infrastructure
+        - Sample AWS infrastructure
         - Vector-enhanced contextual responses
         - Smart fallback mechanisms for reliability
         """)
@@ -704,7 +704,7 @@ def main():
     
     # Footer
     st.markdown("---")
-    st.markdown("**🔬 Powered by:** Hugging Face SmoLAgents | Amazon SageMaker AI | Amazon Bedrock | Amazon OpenSearch Service | Hugging Face MCP Server")
+    st.markdown("**🔬 Powered by:** Hugging Face smolagents | Amazon SageMaker AI | Amazon Bedrock | Amazon OpenSearch Service | Hugging Face MCP Server")
 
 if __name__ == "__main__":
     main()

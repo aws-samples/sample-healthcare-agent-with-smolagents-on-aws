@@ -5,9 +5,10 @@ import boto3
 import json
 import os
 from smolagents import CodeAgent, DuckDuckGoSearchTool
+from phase_01_config.environment_setup import BEDROCK_MODEL_ID
 
 # SmoLAgents Integration
-class ProductionHealthcareCodeAgent:
+class SampleHealthcareCodeAgent:
     def __init__(self, model, agent_name, vector_store=None):
         self.model = model
         self.agent_name = agent_name
@@ -58,9 +59,9 @@ Mention Vector Context if available and provide full detailed response."""
             return original_content
 
 # Bedrock Claude Model
-class ProductionBedrockClaudeModel:
+class SampleBedrockClaudeModel:
     def __init__(self, model_id=None, vector_store=None):
-        self.model_id = model_id or "anthropic.claude-3-sonnet-20240229-v1:0"
+        self.model_id = model_id or BEDROCK_MODEL_ID
         self.vector_store = vector_store
         self.bedrock_runtime = boto3.client('bedrock-runtime', region_name='us-west-2')
         print(f"🧠 Bedrock Claude model initialized: {self.model_id}")
@@ -224,10 +225,10 @@ Use the provided context to enhance your response."""
         return "medical query"
 
 # SmoLAgents Integration with Bedrock
-class ProductionBedrockSmoLAgent:
+class SampleBedrockSmoLAgent:
     def __init__(self, vector_store=None):
         self.vector_store = vector_store
-        self.bedrock_model = ProductionBedrockClaudeModel(vector_store=vector_store)
+        self.bedrock_model = SampleBedrockClaudeModel(vector_store=vector_store)
 
         self.agent = CodeAgent(
             tools=[DuckDuckGoSearchTool()],
@@ -273,7 +274,7 @@ Use the available medical information to answer the question directly."""
             return bedrock_content
 
 # SageMaker model with fallback logic
-class ProductionSageMakerEndpointModel:
+class SampleSageMakerEndpointModel:
     def __init__(self, endpoint_name=None, vector_store=None):
         from phase_01_config.environment_setup import SAGEMAKER_ENDPOINT_NAME
         self.endpoint_name = endpoint_name or SAGEMAKER_ENDPOINT_NAME
@@ -436,7 +437,7 @@ class ProductionSageMakerEndpointModel:
         return "medical query"
 
 # Hugging Face MCP Server
-class ProductionMCPContainerModel:
+class SampleMCPContainerModel:
     def __init__(self, vector_store=None):
         self.vector_store = vector_store
         self.mcp_service_url = os.getenv('MCP_SERVICE_URL', 'http://mcp-server-service:8080')

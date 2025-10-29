@@ -1,7 +1,24 @@
 ###### PHASE 4: LOCAL HUGGING FACE MCP SERVER
 
-import subprocess
 import json
+from transformers import pipeline
+
+class HuggingFaceMCPServer:
+    """Internal MCP Server class - no longer embedded as string"""
+    def __init__(self, model_id):
+        self.model_id = model_id
+        self.model = None
+        
+    def load_model(self):
+        if not self.model:
+            self.model = pipeline("feature-extraction", model=self.model_id)
+        return f"Model {self.model_id} loaded"
+    
+    def predict(self, text):
+        if not self.model:
+            self.load_model()
+        result = self.model(text[:100])  # Limit input
+        return f"MCP: {str(result)[:50]}"  # Limit output
 
 class LocalHuggingFaceMCPServer:
     def __init__(self, model_id=None):
@@ -9,69 +26,22 @@ class LocalHuggingFaceMCPServer:
         
         self.model_id = model_id or MCP_MODEL_ID
         self.model = None
-        self.server_process = None
-
+        self.mcp_server = None
+        
     def start_server(self):
-        # Create MCP server script
-        mcp_script = f'''
-import json
-import os
-from transformers import pipeline
-
-class HuggingFaceMCPServer:
-    def __init__(self):
-        self.model_id = "{self.model_id}"
-        self.model = None
-
-    def load_model(self):
-        if not self.model:
-            self.model = pipeline("feature-extraction", model=self.model_id)
-        return f"Model {{self.model_id}} loaded"
-
-    def predict(self, text):
-        if not self.model:
-            self.load_model()
-        result = self.model(text[:100])  # Limit input
-        return f"MCP: {{str(result)[:50]}}"  # Limit output
-
-if __name__ == "__main__":
-    server = HuggingFaceMCPServer()
-    print(server.load_model())
-
-    while True:
+        """Initialize MCP server directly - no subprocess or file creation"""
         try:
-            line = input()
-            if line.strip() == "quit":
-                break
-            if line.startswith("predict:"):
-                text = line.replace("predict:", "").strip()
-                result = server.predict(text)
-                print(json.dumps(result))
-        except EOFError:
-            break
-'''
-
-        # Save MCP server script
-        with open("local_mcp_server.py", "w") as f:
-            f.write(mcp_script)
-
-        # Start MCP server process
-        try:
-            self.server_process = subprocess.Popen(
-                ["python", "local_mcp_server.py"],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True
-            )
+            self.mcp_server = HuggingFaceMCPServer(self.model_id)
+            result = self.mcp_server.load_model()
+            print(f"✅ {result}")
             return True
         except Exception as e:
             print(f"❌ MCP server start failed: {str(e)[:50]}")
             return False
-
+    
     def predict(self, text):
         text_lower = text.lower()
-
+        
         # Medical knowledge database
         medical_knowledge = {
             "metformin": {
@@ -111,17 +81,17 @@ if __name__ == "__main__":
                 "monitoring": ["Liver function tests", "Muscle symptoms"]
             }
         }
-
+        
         # Find drug in query
         drug_found = None
         for drug_name in medical_knowledge.keys():
             if drug_name in text_lower:
                 drug_found = drug_name
                 break
-
+        
         if drug_found:
             drug_info = medical_knowledge[drug_found]
-
+            
             if "side effects" in text_lower:
                 common = ", ".join(drug_info["side_effects"]["common"])
                 return f"MCP: {drug_found.title()} side effects: {common}. Serious: {drug_info['side_effects']['serious'][0]}."
@@ -132,14 +102,14 @@ if __name__ == "__main__":
                 return f"MCP: {drug_found.title()} is a {drug_info['drug_class']}. {drug_info['mechanism']}."
             else:
                 return f"MCP: {drug_found.title()} is a {drug_info['drug_class']} medication."
-
+        
         # Fallback for unknown drugs
         return f"MCP: Medical analysis for '{text[:40]}' - consult healthcare provider."
-
+    
     def stop_server(self):
-        if self.server_process:
-            self.server_process.stdin.write("quit\n")
-            self.server_process.stdin.flush()
-            self.server_process.terminate()
+        """Clean shutdown - no subprocess to terminate"""
+        if self.mcp_server:
+            self.mcp_server = None
+            print("✅ MCP server stopped")
 
 print("✅ Phase 4: Local HuggingFace MCP Server loaded")

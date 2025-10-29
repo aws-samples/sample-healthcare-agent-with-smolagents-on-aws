@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0] - 2025-10-15
 
 ### Added
-- Initial release of Healthcare AI Agent with SmoLAgents Framework
+- Initial release of Healthcare AI Agent with Smolagents Framework
 - Multi-model integration with Amazon SageMaker, Amazon Bedrock, and Amazon OpenSearch
 - Hugging Face MCP Server integration
 - 13-phase organized development structure

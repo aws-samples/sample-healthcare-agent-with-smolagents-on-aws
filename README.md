@@ -1,6 +1,6 @@
-# Sample Healthcare AI Agent with SmoLAgents Framework on AWS
+# Sample Healthcare AI Agent with Smolagents Framework on AWS
 
-A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face SmoLAgents framework with AWS cloud services integration for educational and demonstration purposes.
+A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face Smolagents framework with AWS cloud services integration for educational and demonstration purposes.
 
 ## 🏗️ Architecture Overview
 
@@ -11,27 +11,27 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
               │   Streamlit   │
               │      UI       │
               └───────┬───────┘
-                      │
-              ┌───────▼───────┐
+                      ↕
+              ┌───────┴───────┐
               │ Healthcare AI │
               │     Agent     │
               └───────┬───────┘
-                      │
-              ┌───────▼───────┐
-              │  SmoLAgents   │
+                      ↕
+              ┌───────┴───────┐
+              │  Smolagents   │
               │   Framework   │
               └───────┬───────┘
-                      │
+                      ↕
         ┌─────────────┼─────────────┐
-        │             │             │
-   ┌────▼────┐   ┌────▼────┐   ┌────▼────┐
+        ↕             ↕             ↕
+   ┌────┴────┐   ┌────┴────┐   ┌────┴────┐
    │SageMaker│   │Bedrock  │   │   MCP   │
-  |BioM-ELECTRA│  │ Claude  │    │BioM-ELECTRA│
-   └─────────┘   └─────────┘   └─────────┘
-        │             │             │
+ │BioM-ELECTRA│  │ Claude  │  │BioM-ELECTRA│
+   └────┬────┘   └────┬────┘   └────┬────┘
+        ↕             ↕             ↕
         └─────────────┼─────────────┘
-                      │
-              ┌───────▼───────┐
+                      ↕
+              ┌───────┴───────┐
               │  OpenSearch   │
               │ Vector Store  │
               └───────────────┘
@@ -40,14 +40,18 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
 **Flow:**
 1. **User** interacts with Streamlit UI
 2. **Healthcare Agent** processes the request
-3. **SmoLAgents Framework** orchestrates multiple models
-4. **AI Models** (SageMaker, Bedrock, MCP) generate responses
-5. **OpenSearch** provides vector context when relevant
+3. **Smolagents Framework** orchestrates multiple models
+4. **OpenSearch** provides vector context to AI Models
+5. **AI Models** (SageMaker, Bedrock, MCP) generate contextual responses
+6. **Responses** flow back through Smolagents Framework
+7. **Healthcare Agent** delivers final response to User
+8. **User** receives enhanced medical information via Streamlit UI 
 
 **Components:**
 - **📱 Streamlit Interface**: Interactive web application (Entry Point)
 - **🏥 Healthcare AI Agent**: Main orchestrator
-- **🤖 SmoLAgents Framework**: Agentic AI with code execution capabilities
+- **🤖 Smolagents Framework**: Agentic AI with code execution capabilities
+  > **✅ Tools**: DuckDuckGoSearchTool available for supplemental information when needed
 - **🔬 SageMaker Endpoint**: BioM-ELECTRA fine-tuned QA model for biomedical question answering
   > **✅ Implementation**: Using sultan/BioM-ELECTRA-Large-SQuAD2 fine-tuned for medical Q&A with enhanced fallback logic
 - **🧠 Amazon Bedrock**: Claude API for advanced medical analysis
@@ -72,6 +76,7 @@ Ensure you have appropriate permissions and access to:
 - **Amazon SageMaker AI**: For BioM-ELECTRA QA endpoint deployment
 - **Amazon Bedrock**: For Claude API access
 - **Amazon OpenSearch Service**: For vector similarity search
+- **Amazon ECS**: For containerized deployment (optional)
 - **IAM Roles**: Appropriate permissions for service access
 
 ## Deployment
@@ -81,7 +86,7 @@ Ensure you have appropriate permissions and access to:
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd smolagents-healthcare-aws
+   cd sample-healthcare-agent-with-smolagents-on-aws
    ```
 
 2. **Install dependencies**
@@ -111,21 +116,21 @@ streamlit run healthcare_app.py
 
 **Jupyter Notebook:**
 ```bash
-jupyter lab SmoLAgents_SageMaker_MCP_Bedrock_Opensearch.ipynb
+jupyter lab Smolagents_SageMaker_MCP_Bedrock_Opensearch.ipynb
 ```
 
 **Python Script:**
 ```bash
-python SmoLAgents_SageMaker_MCP_Bedrock_Opensearch.py
+python Smolagents_SageMaker_MCP_Bedrock_Opensearch.py
 ```
 
 ## 📁 Project Structure
 
 ```
-smolagents-healthcare-aws/
+sample-healthcare-agent-with-smolagents-on-aws/
 ├── README.md                                          # Project documentation
-├── SmoLAgents_SageMaker_MCP_Bedrock_Opensearch.py    # Complete implementation
-├── SmoLAgents_SageMaker_MCP_Bedrock_Opensearch.ipynb # Interactive notebook
+├── Smolagents_SageMaker_MCP_Bedrock_Opensearch.py    # Complete implementation
+├── Smolagents_SageMaker_MCP_Bedrock_Opensearch.ipynb # Interactive notebook
 ├── healthcare_ai_agent/                              # Organized development structure
 │   ├── 📦 phase_00_installation/      # Package dependencies & setup
 │   ├── ⚙️  phase_01_config/           # AWS & environment configuration
@@ -170,15 +175,17 @@ The system provides educational information about common medications for demonst
 |----------|-------------|---------|
 | `AWS_REGION` | AWS region | `us-west-2` |
 | `SAGEMAKER_ENDPOINT_NAME` | SageMaker endpoint | `healthcare-qa-endpoint-1` |
-| `BEDROCK_MODEL_ID` | Bedrock model ID | `anthropic.claude-3-sonnet-20240229-v1:0` |
+| `BEDROCK_MODEL_ID` | Bedrock model ID | `anthropic.claude-3-5-sonnet-20241022-v2:0` |
 | `OPENSEARCH_DOMAIN` | OpenSearch domain | `healthcare-vector-store` |
 | `MCP_SERVICE_URL` | MCP server URL | `http://mcp-server-service:8080` |
+| `ECS_CLUSTER_NAME` | ECS cluster name | `healthcare-agent-cluster` |
 
 ### AWS Services Required
 
 - **Amazon SageMaker AI**: For BioM-ELECTRA QA endpoint (optional)
 - **Amazon Bedrock**: For Claude API access
 - **Amazon OpenSearch Service**: For vector similarity search (optional)
+- **Amazon ECS**: For containerized deployment (optional)
 - **IAM Roles**: Appropriate permissions for service access
 
 ## 🌟 Key Features
@@ -204,7 +211,7 @@ The system provides educational information about common medications for demonst
 - **Educational Purpose**: For demonstration and learning only
 - **No Patient Data**: No storage or processing of actual patient information
 - **AWS Security**: Leverages AWS IAM and service security best practices
-- **Input Validation**: Query sanitization and length limits implemented
+- **Input/Output Processing**: Input validation, query length limits, and response formatting implemented
 
 ## 🚀 Deployment Options
 
@@ -215,9 +222,8 @@ streamlit run healthcare_ai_agent/streamlit_demo/healthcare_app.py
 
 ### Docker Container (for testing)
 ```bash
-# Build container (implementation in phase_10)
-docker build -t healthcare-agent .
-docker run -p 8501:8501 healthcare-agent
+# Container deployment via AWS ECS (scripts in phase_10)
+# Requires Docker images: healthcare-agent:latest and mcp-server:latest
 ```
 
 ### AWS ECS Deployment (sample)

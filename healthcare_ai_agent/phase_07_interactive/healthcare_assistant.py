@@ -1,8 +1,8 @@
 ###### PHASE 7: INTERACTIVE HEALTHCARE ASSISTANT
 
-def production_interactive_healthcare_assistant():
+def sample_interactive_healthcare_assistant():
     print("\\n" + "="*80)
-    print("🔬 Production Healthcare Assistant with Hugging Face MCP Server")
+    print("🔬 Sample Healthcare Assistant with Hugging Face MCP Server")
     print("🐳 Environment Variable Parameterized Deployment")
     print("✅ SmoLAgents + Messages API + HuggingFace MCP + Vector Store")
     print("\\nCommands:")
@@ -14,7 +14,7 @@ def production_interactive_healthcare_assistant():
     print("="*80)
 
     # Initialize vector store
-    vector_store = ProductionOpenSearchVectorStore()
+    vector_store = SampleOpenSearchVectorStore()
     vector_store_available = vector_store.initialize_client()
 
     if vector_store_available:
@@ -24,7 +24,7 @@ def production_interactive_healthcare_assistant():
         vector_store = None
 
     # Create agent
-    agent = ProductionTripleHealthcareAgent(vector_store=vector_store if vector_store_available else None)
+    agent = SampleTripleHealthcareAgent(vector_store=vector_store if vector_store_available else None)
     current_model = "sagemaker"
 
     model_names = {

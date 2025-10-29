@@ -1,16 +1,15 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-
 # Install required packages (uncomment and run in Jupyter/Colab environment)
 # !pip install ddgs smolagents transformers torch boto3 opensearch-py requests-aws4auth
 
 
 """
 Containerized Healthcare AI Agent - SmoLAgents + DuckDuckGo Search Tool + Medical Knowledge Database
-Production Ready with Hugging Face MCP Server
+Sample Implementation with Hugging Face MCP Server
 Amazon SageMaker AI + SmoLAgents Framework + Hugging Face MCP Server + Amazon Bedrock + Amazon OpenSearch Integration
-Environment Variable Parameterization for Production Deployment
+Environment Variable Parameterization for Sample Deployment
 
 """
 
@@ -74,7 +73,6 @@ print(f"🔧 MCP Model: {MCP_MODEL_ID}")
 from smolagents import CodeAgent, DuckDuckGoSearchTool, AmazonBedrockServerModel
 
 
-
 ###### PHASE 2: MESSAGES API COMPATIBILITY CLASSES
 
 class TokenUsage:
@@ -96,7 +94,7 @@ print("✅ Phase 2: Messages API compatibility loaded")
 
 ###### PHASE 3: OPENSEARCH VECTOR STORE MANAGER
 
-class ProductionOpenSearchVectorStore:
+class SampleOpenSearchVectorStore:
     def __init__(self, domain_name=None, region_name=None):
         self.domain_name = domain_name or OPENSEARCH_DOMAIN
         self.region_name = region_name or AWS_REGION
@@ -220,68 +218,40 @@ class ProductionOpenSearchVectorStore:
 print("✅ Phase 3: OpenSearch Vector Store loaded")
 
 
-
 ###### PHASE 4: LOCAL HUGGING FACE MCP SERVER
 
-class LocalHuggingFaceMCPServer:
-    def __init__(self, model_id=None):
-        self.model_id = model_id or MCP_MODEL_ID
-        self.model = None
-        self.server_process = None
-
-    def start_server(self):
-        # Create MCP server script
-        mcp_script = f'''
 import json
-import os
 from transformers import pipeline
 
 class HuggingFaceMCPServer:
-    def __init__(self):
-        self.model_id = "{self.model_id}"
+    """Internal MCP Server class - no longer embedded as string"""
+    def __init__(self, model_id):
+        self.model_id = model_id
         self.model = None
 
     def load_model(self):
         if not self.model:
             self.model = pipeline("feature-extraction", model=self.model_id)
-        return f"Model {{self.model_id}} loaded"
+        return f"Model {self.model_id} loaded"
 
     def predict(self, text):
         if not self.model:
             self.load_model()
         result = self.model(text[:100])  # Limit input
-        return f"MCP: {{str(result)[:50]}}"  # Limit output
+        return f"MCP: {str(result)[:50]}"  # Limit output
 
-if __name__ == "__main__":
-    server = HuggingFaceMCPServer()
-    print(server.load_model())
+class LocalHuggingFaceMCPServer:
+    def __init__(self, model_id=None):
+        self.model_id = model_id or MCP_MODEL_ID
+        self.model = None
+        self.mcp_server = None
 
-    while True:
+    def start_server(self):
+        """Initialize MCP server directly - no subprocess or file creation"""
         try:
-            line = input()
-            if line.strip() == "quit":
-                break
-            if line.startswith("predict:"):
-                text = line.replace("predict:", "").strip()
-                result = server.predict(text)
-                print(json.dumps(result))
-        except EOFError:
-            break
-'''
-
-        # Save MCP server script
-        with open("local_mcp_server.py", "w") as f:
-            f.write(mcp_script)
-
-        # Start MCP server process
-        try:
-            self.server_process = subprocess.Popen(
-                ["python", "local_mcp_server.py"],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True
-            )
+            self.mcp_server = HuggingFaceMCPServer(self.model_id)
+            result = self.mcp_server.load_model()
+            print(f"✅ {result}")
             return True
         except Exception as e:
             print(f"❌ MCP server start failed: {str(e)[:50]}")
@@ -355,10 +325,10 @@ if __name__ == "__main__":
         return f"MCP: Medical analysis for '{text[:40]}' - consult healthcare provider."
 
     def stop_server(self):
-        if self.server_process:
-            self.server_process.stdin.write("quit\n")
-            self.server_process.stdin.flush()
-            self.server_process.terminate()
+        """Clean shutdown - no subprocess to terminate"""
+        if self.mcp_server:
+            self.mcp_server = None
+            print("✅ MCP server stopped")
 
 print("✅ Phase 4: Local HuggingFace MCP Server loaded")
 
@@ -372,7 +342,7 @@ import os
 from smolagents import CodeAgent, DuckDuckGoSearchTool
 
 # SmoLAgents Integration
-class ProductionHealthcareCodeAgent:
+class SampleHealthcareCodeAgent:
     def __init__(self, model, agent_name, vector_store=None):
         self.model = model
         self.agent_name = agent_name
@@ -423,9 +393,9 @@ Mention Vector Context if available and provide full detailed response."""
             return original_content
 
 # Bedrock Claude Model
-class ProductionBedrockClaudeModel:
+class SampleBedrockClaudeModel:
     def __init__(self, model_id=None, vector_store=None):
-        self.model_id = model_id or "anthropic.claude-3-sonnet-20240229-v1:0"
+        self.model_id = model_id or BEDROCK_MODEL_ID
         self.vector_store = vector_store
         self.bedrock_runtime = boto3.client('bedrock-runtime', region_name='us-west-2')
         print(f"🧠 Bedrock Claude model initialized: {self.model_id}")
@@ -589,10 +559,10 @@ Use the provided context to enhance your response."""
         return "medical query"
 
 # SmoLAgents Integration with Bedrock
-class ProductionBedrockSmoLAgent:
+class SampleBedrockSmoLAgent:
     def __init__(self, vector_store=None):
         self.vector_store = vector_store
-        self.bedrock_model = ProductionBedrockClaudeModel(vector_store=vector_store)
+        self.bedrock_model = SampleBedrockClaudeModel(vector_store=vector_store)
 
         self.agent = CodeAgent(
             tools=[DuckDuckGoSearchTool()],
@@ -638,7 +608,7 @@ Use the available medical information to answer the question directly."""
             return bedrock_content
 
 # SageMaker model with fallback logic
-class ProductionSageMakerEndpointModel:
+class SampleSageMakerEndpointModel:
     def __init__(self, endpoint_name=None, vector_store=None):
         self.endpoint_name = endpoint_name or SAGEMAKER_ENDPOINT_NAME
         self.sagemaker_runtime = boto3.client('sagemaker-runtime', region_name='us-west-2')
@@ -800,7 +770,7 @@ class ProductionSageMakerEndpointModel:
         return "medical query"
 
 # Hugging Face MCP Server
-class ProductionMCPContainerModel:
+class SampleMCPContainerModel:
     def __init__(self, vector_store=None):
         self.vector_store = vector_store
         self.mcp_service_url = os.getenv('MCP_SERVICE_URL', 'http://mcp-server-service:8080')
@@ -933,20 +903,20 @@ class ProductionMCPContainerModel:
 
 
 # Main Healthcare Agent Container
-class ProductionTripleHealthcareAgent:
+class SampleTripleHealthcareAgent:
     def __init__(self, endpoint_name=None, vector_store=None):
         self.endpoint_name = endpoint_name or SAGEMAKER_ENDPOINT_NAME
         self.vector_store = vector_store
 
-        self.sagemaker_model = ProductionSageMakerEndpointModel(endpoint_name, vector_store)
-        self.mcp_model = ProductionMCPContainerModel(vector_store)
-        self.bedrock_model = ProductionBedrockClaudeModel(vector_store=vector_store)
+        self.sagemaker_model = SampleSageMakerEndpointModel(endpoint_name, vector_store)
+        self.mcp_model = SampleMCPContainerModel(vector_store)
+        self.bedrock_model = SampleBedrockClaudeModel(vector_store=vector_store)
 
-        self.sagemaker_agent = ProductionHealthcareCodeAgent(self.sagemaker_model, "SageMaker", vector_store)
-        self.mcp_agent = ProductionHealthcareCodeAgent(self.mcp_model, "MCP", vector_store)
-        self.bedrock_smol_agent = ProductionBedrockSmoLAgent(vector_store=vector_store)
+        self.sagemaker_agent = SampleHealthcareCodeAgent(self.sagemaker_model, "SageMaker", vector_store)
+        self.mcp_agent = SampleHealthcareCodeAgent(self.mcp_model, "MCP", vector_store)
+        self.bedrock_smol_agent = SampleBedrockSmoLAgent(vector_store=vector_store)
 
-        print("🔬 Production Triple Healthcare Agent Container ready!")
+        print("🔬 Sample Triple Healthcare Agent Container ready!")
         print("🔄 Interactive switching: SageMaker, MCP, Bedrock")
         print("🤖 All models enhanced with SmoLAgents framework")
         print("💊 Database logic operational for all models")
@@ -993,22 +963,22 @@ print("✅ Phase 5: Triple Model SmoLAgents Healthcare Agent - SageMaker + MCP +
 
 ###### PHASE 6: TRIPLE HEALTHCARE AGENT
 
-class ProductionTripleHealthcareAgent:
+class SampleTripleHealthcareAgent:
     def __init__(self, endpoint_name=None, vector_store=None):
         self.endpoint_name = endpoint_name or SAGEMAKER_ENDPOINT_NAME
         self.vector_store = vector_store
 
         # Initialize models
-        self.sagemaker_model = ProductionSageMakerEndpointModel(endpoint_name, vector_store)
-        self.mcp_model = ProductionMCPContainerModel(vector_store)
-        self.bedrock_model = ProductionBedrockClaudeModel(vector_store=vector_store)
+        self.sagemaker_model = SampleSageMakerEndpointModel(endpoint_name, vector_store)
+        self.mcp_model = SampleMCPContainerModel(vector_store)
+        self.bedrock_model = SampleBedrockClaudeModel(vector_store=vector_store)
 
         # Create agents
-        self.sagemaker_agent = ProductionHealthcareCodeAgent(self.sagemaker_model, "SageMaker", vector_store)
-        self.mcp_agent = ProductionHealthcareCodeAgent(self.mcp_model, "MCP", vector_store)
-        self.bedrock_smol_agent = ProductionBedrockSmoLAgent(vector_store=vector_store)
+        self.sagemaker_agent = SampleHealthcareCodeAgent(self.sagemaker_model, "SageMaker", vector_store)
+        self.mcp_agent = SampleHealthcareCodeAgent(self.mcp_model, "MCP", vector_store)
+        self.bedrock_smol_agent = SampleBedrockSmoLAgent(vector_store=vector_store)
 
-        print("🔬 Production Triple Healthcare Agent ready!")
+        print("🔬 Sample Triple Healthcare Agent ready!")
         print("🔄 Interactive switching: SageMaker, MCP, Bedrock")
         if vector_store:
             print("🔍 Enhanced with OpenSearch vector store")
@@ -1031,12 +1001,12 @@ print("✅ Phase 6: Triple Healthcare Agent loaded")
 
 ###### PHASE 7: INTERACTIVE HEALTHCARE ASSISTANT
 
-def production_interactive_healthcare_assistant():
-    print("\\n" + "="*80)
-    print("🔬 Production Healthcare Assistant with Hugging Face MCP Server")
+def sample_interactive_healthcare_assistant():
+    print("\n" + "="*80)
+    print("🔬 Sample Healthcare Assistant with Hugging Face MCP Server")
     print("🐳 Environment Variable Parameterized Deployment")
     print("✅ SmoLAgents + Messages API + HuggingFace MCP + Vector Store")
-    print("\\nCommands:")
+    print("\nCommands:")
     print("  - '1' for SageMaker Endpoint")
     print("  - '2' for Hugging Face MCP Server")
     print("  - '3' for Bedrock Claude API")
@@ -1045,7 +1015,7 @@ def production_interactive_healthcare_assistant():
     print("="*80)
 
     # Initialize vector store
-    vector_store = ProductionOpenSearchVectorStore()
+    vector_store = SampleOpenSearchVectorStore()
     vector_store_available = vector_store.initialize_client()
 
     if vector_store_available:
@@ -1055,7 +1025,7 @@ def production_interactive_healthcare_assistant():
         vector_store = None
 
     # Create agent
-    agent = ProductionTripleHealthcareAgent(vector_store=vector_store if vector_store_available else None)
+    agent = SampleTripleHealthcareAgent(vector_store=vector_store if vector_store_available else None)
     current_model = "sagemaker"
 
     model_names = {
@@ -1065,10 +1035,10 @@ def production_interactive_healthcare_assistant():
     }
 
     while True:
-        print(f"\\n🔧 Current model: {model_names[current_model]}")
+        print(f"\n🔧 Current model: {model_names[current_model]}")
 
         try:
-            user_input = input("\\n🔬 Your medical question: ").strip()
+            user_input = input("\n🔬 Your medical question: ").strip()
 
             if user_input.lower() in ['exit', 'quit']:
                 break
@@ -1087,11 +1057,11 @@ def production_interactive_healthcare_assistant():
             elif user_input.lower().startswith('compare '):
                 query = user_input[8:].strip()[:100]  # Limit query
                 if query:
-                    print(f"\\n🔍 3-MODEL COMPARISON: {query}")
+                    print(f"\n🔍 3-MODEL COMPARISON: {query}")
                     print("-" * 60)
 
                     for model_type in ["sagemaker", "mcp", "bedrock"]:
-                        print(f"\\n{model_names[model_type]}:")
+                        print(f"\n{model_names[model_type]}:")
                         try:
                             response = agent.run(query, model_type=model_type)
                             print(str(response)[:150])  # Limit response
@@ -1099,16 +1069,16 @@ def production_interactive_healthcare_assistant():
                             print(f"Error: {str(e)[:50]}")
                 continue
             elif user_input:
-                print(f"\\n🔄 Processing with {model_names[current_model]}...")
+                print(f"\n🔄 Processing with {model_names[current_model]}...")
                 response = agent.run(user_input[:100], model_type=current_model)  # Limit input
-                print(f"✅ Response:\\n{str(response)[:200]}")  # Limit output
+                print(f"✅ Response:\n{str(response)[:200]}")  # Limit output
 
         except KeyboardInterrupt:
             break
         except Exception as e:
             print(f"❌ Error: {str(e)[:50]}")
 
-    print("\\n👋 Healthcare Assistant session ended!")
+    print("\n👋 Healthcare Assistant session ended!")
 
 print("✅ Phase 7: Interactive Healthcare Assistant loaded")
 
@@ -1116,11 +1086,11 @@ print("✅ Phase 7: Interactive Healthcare Assistant loaded")
 ###### PHASE 8: ENHANCED MAIN FUNCTION WITH FULL INFRASTRUCTURE
 
 def enhanced_main():
-    print("🚀 Production Containerized Healthcare Agent - Complete Infrastructure")
+    print("🚀 Sample Containerized Healthcare Agent - Complete Infrastructure")
     print("🐳 Environment Variable Parameterized + Local MCP + AWS Infrastructure")
     print("="*80)
 
-    print("\\nEnvironment Configuration:")
+    print("\nEnvironment Configuration:")
     print(f"AWS Region: {AWS_REGION}")
     print(f"SageMaker Model: {SAGEMAKER_MODEL_ID}")
     print(f"Bedrock Model: {BEDROCK_MODEL_ID}")
@@ -1128,7 +1098,7 @@ def enhanced_main():
     print(f"OpenSearch Domain: {OPENSEARCH_DOMAIN}")
     print(f"ECS Cluster: {ECS_CLUSTER_NAME}")
 
-    print("\\nInfrastructure Options:")
+    print("\nInfrastructure Options:")
     print("1. Deploy AWS Infrastructure (ECS, IAM, OpenSearch)")
     print("2. Deploy SageMaker endpoint")
     print("3. Deploy containers to ECS")
@@ -1140,12 +1110,12 @@ def enhanced_main():
     print("9. Test OpenSearch connection")
     print("10. Test local MCP server")
 
-    choice = input("\\nSelect option (1-10): ").strip()
+    choice = input("\nSelect option (1-10): ").strip()
 
     if choice == "1":
         # Deploy AWS Infrastructure
         print("🏗️ Deploying AWS Infrastructure")
-        infra_manager = ProductionAWSInfrastructureManager()
+        infra_manager = SampleAWSInfrastructureManager()
         infrastructure_info = infra_manager.deploy_infrastructure()
 
         if infrastructure_info:
@@ -1180,7 +1150,7 @@ def enhanced_main():
         }
 
         # Deploy containers
-        container_manager = ProductionContainerDeploymentManager()
+        container_manager = SampleContainerDeploymentManager()
         deployment_info = container_manager.deploy_containers(infrastructure_info)
 
         if deployment_info:
@@ -1194,12 +1164,12 @@ def enhanced_main():
         # Initialize OpenSearch and index medical knowledge
         print("🔍 Initializing OpenSearch and Indexing Medical Knowledge")
 
-        opensearch_manager = ProductionOpenSearchManager()
+        opensearch_manager = SampleOpenSearchManager()
         if opensearch_manager.initialize_and_index():
             print("✅ OpenSearch initialized and medical knowledge indexed!")
 
             # Test search
-            vector_store = ProductionOpenSearchVectorStore()
+            vector_store = SampleOpenSearchVectorStore()
             if vector_store.initialize_client():
                 test_query = "metformin side effects"
                 results = vector_store.search_similar(test_query, size=2)
@@ -1215,7 +1185,7 @@ def enhanced_main():
 
     elif choice == "5":
         # Interactive 3-model demo
-        production_interactive_healthcare_assistant()
+        sample_interactive_healthcare_assistant()
 
     elif choice == "6":
         # Test all components
@@ -1223,7 +1193,7 @@ def enhanced_main():
         print("-" * 50)
 
         # Test OpenSearch
-        vector_store = ProductionOpenSearchVectorStore()
+        vector_store = SampleOpenSearchVectorStore()
         if vector_store.initialize_client():
             print("✅ OpenSearch: Connected")
         else:
@@ -1276,7 +1246,7 @@ def enhanced_main():
         print("🔍 3-MODEL COMPARISON TEST")
 
         # Initialize vector store
-        vector_store = ProductionOpenSearchVectorStore()
+        vector_store = SampleOpenSearchVectorStore()
         vector_store_available = vector_store.initialize_client()
 
         if vector_store_available:
@@ -1285,12 +1255,12 @@ def enhanced_main():
             print("⚠️ OpenSearch not available - testing without vector store")
             vector_store = None
 
-        agent = ProductionTripleHealthcareAgent(vector_store=vector_store if vector_store_available else None)
+        agent = SampleTripleHealthcareAgent(vector_store=vector_store if vector_store_available else None)
 
         test_query = input("Enter your medical question for comparison: ").strip()[:100]
 
         if test_query:
-            print(f"\\n🔍 3-MODEL COMPARISON: {test_query}")
+            print(f"\n🔍 3-MODEL COMPARISON: {test_query}")
             print("=" * 70)
 
             model_names = {
@@ -1300,7 +1270,7 @@ def enhanced_main():
             }
 
             for model_type in ["sagemaker", "mcp", "bedrock"]:
-                print(f"\\n{model_names[model_type]}:")
+                print(f"\n{model_names[model_type]}:")
                 try:
                     response = agent.run(test_query, model_type=model_type)
                     print(str(response)[:200])
@@ -1313,14 +1283,14 @@ def enhanced_main():
 
     elif choice == "9":
         # Test OpenSearch connection
-        vector_store = ProductionOpenSearchVectorStore()
+        vector_store = SampleOpenSearchVectorStore()
         if vector_store.initialize_client():
             print("✅ OpenSearch connection successful")
 
             # Test search functionality
             test_queries = ["metformin side effects", "lisinopril monitoring"]
             for query in test_queries:
-                print(f"\\n🔍 Testing query: '{query}'")
+                print(f"\n🔍 Testing query: '{query}'")
                 results = vector_store.search_similar(query, size=2)
                 if results:
                     for i, result in enumerate(results, 1):
@@ -1355,7 +1325,7 @@ print("✅ Phase 8: Enhanced Main Function with Full Infrastructure loaded")
 
 ###### PHASE 9: AWS INFRASTRUCTURE MANAGER
 
-class ProductionAWSInfrastructureManager:
+class SampleAWSInfrastructureManager:
     def __init__(self, region_name=None):
         self.region_name = region_name or AWS_REGION
         self.ecs_client = boto3.client('ecs', region_name=self.region_name)
@@ -1485,7 +1455,7 @@ print("✅ Phase 9: AWS Infrastructure Manager loaded")
 
 ###### PHASE 10: CONTAINER DEPLOYMENT MANAGER
 
-class ProductionContainerDeploymentManager:
+class SampleContainerDeploymentManager:
     def __init__(self, region_name=None):
         self.region_name = region_name or AWS_REGION
         self.ecs_client = boto3.client('ecs', region_name=self.region_name)
@@ -1544,7 +1514,7 @@ print("✅ Phase 10: Container Deployment Manager loaded")
 
 ###### PHASE 11: OPENSEARCH MANAGER
 
-class ProductionOpenSearchManager:
+class SampleOpenSearchManager:
     def __init__(self, domain_name=None, region_name=None):
         self.domain_name = domain_name or OPENSEARCH_DOMAIN
         self.region_name = region_name or AWS_REGION
@@ -1552,7 +1522,7 @@ class ProductionOpenSearchManager:
         self.client = None
 
     def initialize_and_index(self):
-        vector_store = ProductionOpenSearchVectorStore(self.domain_name, self.region_name)
+        vector_store = SampleOpenSearchVectorStore(self.domain_name, self.region_name)
 
         if vector_store.initialize_client():
             print("✅ OpenSearch client initialized")
@@ -1659,9 +1629,11 @@ print("✅ Phase 12: SageMaker Utilities loaded with given environment variables
 
 
 
-##### Phase 13: Execute the main function
-
 if __name__ == "__main__":
     # Uncomment the line below to run the interactive healthcare assistant
     # enhanced_main()
     pass
+
+
+
+
