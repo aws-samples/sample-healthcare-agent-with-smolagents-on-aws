@@ -1,5 +1,12 @@
 ###### PHASE 11: OPENSEARCH MANAGER
 
+import os
+
+# Environment Configuration
+OPENSEARCH_DOMAIN = os.getenv('OPENSEARCH_DOMAIN', 'healthcare-vector-store')
+OPENSEARCH_INDEX = os.getenv('OPENSEARCH_INDEX', 'medical-knowledge')
+AWS_REGION = os.getenv('AWS_REGION', 'us-west-2')
+
 class SampleOpenSearchManager:
     def __init__(self, domain_name=None, region_name=None):
         self.domain_name = domain_name or OPENSEARCH_DOMAIN
