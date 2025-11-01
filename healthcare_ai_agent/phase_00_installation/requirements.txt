@@ -1,5 +1,5 @@
 ddgs
-smolagents
+smolagents[docker]
 transformers
 torch
 boto3

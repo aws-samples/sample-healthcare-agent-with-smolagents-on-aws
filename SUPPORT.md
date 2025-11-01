@@ -17,6 +17,7 @@ This is sample code provided for educational and demonstration purposes. Support
 ### Common Issues
 - **Authentication Issues**: Ensure AWS credentials are properly configured
 - **Dependency Issues**: Check `requirements.txt` and installation instructions
+- **Docker Issues**: Ensure Docker is available for secure code execution (falls back to local execution with warnings)
 - **Service Access**: Verify access to required AWS services (SageMaker, Bedrock, OpenSearch)
 
 ## What This Project Is

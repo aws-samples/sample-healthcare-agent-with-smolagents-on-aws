@@ -137,6 +137,7 @@ sample-healthcare-agent-with-smolagents-on-aws/
 │   ├── 🔗 phase_02_compatibility/     # Messages API compatibility
 │   ├── 🔍 phase_03_vector_store/      # OpenSearch vector store
 │   ├── 🔧 phase_04_mcp_server/        # MCP server implementation
+│   ├── 🔒 phase_04a_docker_sandbox/   # Docker security sandbox
 │   ├── 🤖 phase_05_models/            # Core AI models (SageMaker, MCP, Bedrock)
 │   ├── 🏥 phase_06_agent/             # Healthcare agent orchestrator
 │   ├── 💬 phase_07_interactive/       # Interactive assistant interface
@@ -179,6 +180,10 @@ The system provides educational information about common medications for demonst
 | `OPENSEARCH_DOMAIN` | OpenSearch domain | `healthcare-vector-store` |
 | `MCP_SERVICE_URL` | MCP server URL | `http://mcp-server-service:8080` |
 | `ECS_CLUSTER_NAME` | ECS cluster name | `healthcare-agent-cluster` |
+| `OPENSEARCH_INDEX` | OpenSearch index name | `medical-knowledge` |
+| `SAGEMAKER_MODEL_ID` | SageMaker model identifier | `sultan/BioM-ELECTRA-Large-SQuAD2` |
+| `MCP_MODEL_ID` | MCP model identifier | `sultan/BioM-ELECTRA-Large-SQuAD2` |
+
 
 ### AWS Services Required
 
@@ -196,6 +201,7 @@ The system provides educational information about common medications for demonst
 - ✅ **Educational Disclaimers**: Clear guidance on educational vs. clinical use
 - ✅ **Sample Configuration**: Environment variable configuration examples
 - ✅ **Container Support**: Docker deployment capabilities for testing
+- ✅ **Secure Code Execution**: Docker sandbox for safe code isolation
 - ✅ **Interactive UI**: User-friendly Streamlit interface for demonstrations
 
 ## 📋 Current Deployment Status
@@ -212,6 +218,8 @@ The system provides educational information about common medications for demonst
 - **No Patient Data**: No storage or processing of actual patient information
 - **AWS Security**: Leverages AWS IAM and service security best practices
 - **Input/Output Processing**: Input validation, query length limits, and response formatting implemented
+- **Docker Sandbox Execution**: Secure code isolation for development environments
+- **Graceful Fallback**: Falls back to local execution with security warnings when Docker unavailable
 
 ## 🚀 Deployment Options
 

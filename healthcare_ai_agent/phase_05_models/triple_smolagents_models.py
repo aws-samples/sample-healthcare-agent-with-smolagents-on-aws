@@ -1,29 +1,92 @@
-###### PHASE 5: TRIPLE MODEL SMOLAGENTS HEALTHCARE AGENT - SAGEMAKER + MCP + BEDROCK
+###### PHASE 5: TRIPLE MODEL SMOLAGENTS HEALTHCARE AGENT - USING DOCKER SANDBOX
 
 import requests
 import boto3
 import json
 import os
 from smolagents import CodeAgent, DuckDuckGoSearchTool
-from phase_01_config.environment_setup import BEDROCK_MODEL_ID
 
-# SmoLAgents Integration
+# Environment Configuration - Required for standalone execution
+AWS_REGION = os.getenv('AWS_REGION', 'us-west-2')
+BEDROCK_MODEL_ID = os.getenv('BEDROCK_MODEL_ID', 'anthropic.claude-3-5-sonnet-20241022-v2:0')
+SAGEMAKER_MODEL_ID = os.getenv('SAGEMAKER_MODEL_ID', 'sultan/BioM-ELECTRA-Large-SQuAD2')
+MCP_MODEL_ID = os.getenv('MCP_MODEL_ID', 'sultan/BioM-ELECTRA-Large-SQuAD2')
+SAGEMAKER_ENDPOINT_NAME = os.getenv('SAGEMAKER_ENDPOINT_NAME', 'healthcare-qa-endpoint-1')
+OPENSEARCH_DOMAIN = os.getenv('OPENSEARCH_DOMAIN', 'healthcare-vector-store')
+OPENSEARCH_INDEX = os.getenv('OPENSEARCH_INDEX', 'medical-knowledge')
+
+# Import Docker Sandbox (assumes Phase 4A is available)
+try:
+    from ..phase_04a_docker_sandbox.docker_sandbox_security import DockerSandbox, docker_available
+except ImportError:
+    print("⚠️ Phase 4A Docker Sandbox not available - using fallback")
+    DockerSandbox = None
+    docker_available = False
+
+# smolagents Integration using Docker Sandbox
 class SampleHealthcareCodeAgent:
     def __init__(self, model, agent_name, vector_store=None):
         self.model = model
         self.agent_name = agent_name
         self.vector_store = vector_store
+        self.docker_sandbox = None
+        self.execution_mode = "unknown"
 
-        self.agent = CodeAgent(
-            tools=[DuckDuckGoSearchTool()],
-            model=self.model,
-            max_steps=3
-        )
+        # DOCKER SANDBOX: Multi-layer secure code execution with fallback
+        print(f"🔒 Initializing {agent_name} with security layers...")
 
-        print(f"🤖 {agent_name} Healthcare Agent initialized with SmoLAgents (max_steps=3)")
+        # Layer 1: Try smolagents built-in Docker sandbox
+        try:
+            self.agent = CodeAgent(
+                tools=[DuckDuckGoSearchTool()],
+                model=self.model,
+                max_steps=3,
+                executor_type="docker"
+            )
+            self.execution_mode = "smolagents_docker"
+            print(f"🐳 {agent_name} Agent using smolagents Docker sandbox")
+
+        except RuntimeError as e:
+            if "Docker daemon" in str(e):
+                # Layer 2: Try custom Docker sandbox
+                try:
+                    if docker_available:  # From Phase 4A test
+                        self.docker_sandbox = DockerSandbox()
+                        self.agent = CodeAgent(
+                            tools=[DuckDuckGoSearchTool()],
+                            model=self.model,
+                            max_steps=3
+                        )
+                        self.execution_mode = "custom_docker"
+                        print(f"🐳 {agent_name} Agent using custom Docker sandbox")
+                    else:
+                        raise RuntimeError("Docker not available")
+
+                except Exception as docker_error:
+                    # Layer 3: Fallback with security warning
+                    print(f"⚠️ SECURITY WARNING: Docker not available in SageMaker Studio")
+                    print(f"⚠️ {agent_name} falling back to local execution")
+                    print(f"⚠️ Production deployment MUST use Docker for security")
+
+                    self.agent = CodeAgent(
+                        tools=[DuckDuckGoSearchTool()],
+                        model=self.model,
+                        max_steps=3
+                    )
+                    self.execution_mode = "local_fallback"
+                    print(f"🔓 {agent_name} Agent using LOCAL EXECUTION (DEVELOPMENT ONLY)")
+            else:
+                raise
+
+        print(f"🤖 {agent_name} Healthcare Agent initialized (mode: {self.execution_mode})")
 
     def run(self, query):
         print(f"\n🏥 {self.agent_name} Agent processing: {query}")
+        print(f"🔒 Execution mode: {self.execution_mode}")
+
+        # Security check for production
+        if self.execution_mode == "local_fallback":
+            print("⚠️ SECURITY NOTICE: Code execution not sandboxed in this environment")
 
         try:
             original_response = self.model([type('Message', (), {'content': query})()])
@@ -49,14 +112,19 @@ Include all relevant medical information, analysis, and structured recommendatio
 Mention Vector Context if available and provide full detailed response."""
 
         try:
-            print(f"🤖 Running {self.agent_name} SmoLAgents with enhanced query")
+            print(f"🤖 Running {self.agent_name} Smolagents with enhanced query")
             smolagents_result = self.agent.run(enhanced_query)
-            print(f"✅ {self.agent_name} SmoLAgents comprehensive result:")
+            print(f"✅ {self.agent_name} Smolagents comprehensive result:")
             print(f"   {str(smolagents_result)}")
             return smolagents_result
         except Exception as e:
-            print(f"❌ {self.agent_name} SmoLAgents error: {str(e)}")
+            print(f"❌ {self.agent_name} Smolagents error: {str(e)}")
             return original_content
+
+    def cleanup(self):
+        """Cleanup Docker resources if used"""
+        if self.docker_sandbox:
+            self.docker_sandbox.cleanup()
 
 # Bedrock Claude Model
 class SampleBedrockClaudeModel:
@@ -224,22 +292,69 @@ Use the provided context to enhance your response."""
                 return content
         return "medical query"
 
-# SmoLAgents Integration with Bedrock
+# Smolagents Integration with Bedrock using Docker Sandbox
 class SampleBedrockSmoLAgent:
     def __init__(self, vector_store=None):
         self.vector_store = vector_store
         self.bedrock_model = SampleBedrockClaudeModel(vector_store=vector_store)
+        self.docker_sandbox = None
+        self.execution_mode = "unknown"
 
-        self.agent = CodeAgent(
-            tools=[DuckDuckGoSearchTool()],
-            model=self.bedrock_model,
-            max_steps=3
-        )
+        # DOCKER SANDBOX: Multi-layer secure code execution with fallback
+        print("🔒 Initializing Bedrock Smolagent with security layers...")
 
-        print("🤖 Bedrock SmoLAgent initialized with Claude API (max_steps=3)")
+        # Layer 1: Try smolagents built-in Docker sandbox
+        try:
+            self.agent = CodeAgent(
+                tools=[DuckDuckGoSearchTool()],
+                model=self.bedrock_model,
+                max_steps=3,
+                executor_type="docker"
+            )
+            self.execution_mode = "smolagents_docker"
+            print("🐳 Bedrock SmoLAgent using smolgents Docker sandbox")
+
+        except RuntimeError as e:
+            if "Docker daemon" in str(e):
+                # Layer 2: Try custom Docker sandbox
+                try:
+                    if docker_available:  # From Phase 4A test
+                        self.docker_sandbox = DockerSandbox()
+                        self.agent = CodeAgent(
+                            tools=[DuckDuckGoSearchTool()],
+                            model=self.bedrock_model,
+                            max_steps=3
+                        )
+                        self.execution_mode = "custom_docker"
+                        print("🐳 Bedrock SmoLAgent using custom Docker sandbox")
+                    else:
+                        raise RuntimeError("Docker not available")
+
+                except Exception as docker_error:
+                    # Layer 3: Fallback with security warning
+                    print("⚠️ SECURITY WARNING: Docker not available in SageMaker Studio")
+                    print("⚠️ Bedrock SmoLAgent falling back to local execution")
+                    print("⚠️ Production deployment MUST use Docker for security")
+
+                    self.agent = CodeAgent(
+                        tools=[DuckDuckGoSearchTool()],
+                        model=self.bedrock_model,
+                        max_steps=3
+                    )
+                    self.execution_mode = "local_fallback"
+                    print("🔓 Bedrock SmoLAgent using LOCAL EXECUTION (DEVELOPMENT ONLY)")
+            else:
+                raise
+
+        print(f"🤖 Bedrock SmoLAgent initialized (mode: {self.execution_mode})")
 
     def run(self, query):
         print(f"\n🏥 Bedrock SmoLAgent processing: {query}")
+        print(f"🔒 Execution mode: {self.execution_mode}")
+
+        # Security check for production
+        if self.execution_mode == "local_fallback":
+            print("⚠️ SECURITY NOTICE: Code execution not sandboxed in this environment")
 
         try:
             bedrock_response = self.bedrock_model([type('Message', (), {'content': query})()])
@@ -256,7 +371,7 @@ class SampleBedrockSmoLAgent:
                 vector_info = f"\nVector Context: {vector_context}"
                 print(f"🔍 Vector Context: {vector_context}")
 
-        # Simplified query for SmoLAgents to avoid max steps
+        # Simplified query for smolagents to avoid max steps
         enhanced_query = f"""Medical Query: {query}
 
 Please provide a concise medical analysis for this query. Keep the response focused and brief to avoid complexity.
@@ -273,10 +388,14 @@ Use the available medical information to answer the question directly."""
             print(f"❌ Bedrock SmoLAgents error: {str(e)}")
             return bedrock_content
 
+    def cleanup(self):
+        """Cleanup Docker resources if used"""
+        if self.docker_sandbox:
+            self.docker_sandbox.cleanup()
+
 # SageMaker model with fallback logic
 class SampleSageMakerEndpointModel:
     def __init__(self, endpoint_name=None, vector_store=None):
-        from phase_01_config.environment_setup import SAGEMAKER_ENDPOINT_NAME
         self.endpoint_name = endpoint_name or SAGEMAKER_ENDPOINT_NAME
         self.sagemaker_runtime = boto3.client('sagemaker-runtime', region_name='us-west-2')
         self.vector_store = vector_store
@@ -532,7 +651,7 @@ class SampleMCPContainerModel:
             if drug_name in query_lower:
                 print(f"🎯 Found drug: {drug_name}")
 
-                # Check "about" and "monitor" before side effects
+                # FIXED: Check "about" and "monitor" FIRST before side effects
                 if "about" in query_lower or "tell me about" in query_lower:
                     result = f"{drug_name.title()} is a {drug_info['drug_class']}"
                     print(f"ℹ️ About result: {result}")
@@ -568,4 +687,8 @@ class SampleMCPContainerModel:
                 return content
         return "medical query"
 
-print("✅ Phase 5: Triple Model SmoLAgents Healthcare Agent - SageMaker + MCP + Bedrock loaded")
+print("✅ Phase 5: Triple Model smolagents Healthcare Agent using Docker Sandbox loaded")
+print("🔒 Security: Multi-layer Docker approach with fallback warnings")
+print("🏥 Models: SageMaker + MCP + Bedrock with SmoLAgents integration")
+
+

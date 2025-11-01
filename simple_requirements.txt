@@ -1,8 +1,0 @@
-boto3
-numpy
-requests
-requests-aws4auth
-sagemaker
-smolagents
-streamlit
-transformers
