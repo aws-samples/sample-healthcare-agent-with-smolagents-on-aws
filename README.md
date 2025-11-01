@@ -104,6 +104,10 @@ Ensure you have appropriate permissions and access to:
    export AWS_REGION=us-west-2
    export SAGEMAKER_ENDPOINT_NAME=healthcare-qa-endpoint-1
    export OPENSEARCH_DOMAIN=healthcare-vector-store
+   export OPENSEARCH_INDEX=medical-knowledge
+   export BEDROCK_MODEL_ID=anthropic.claude-3-5-sonnet-20241022-v2:0
+   export SAGEMAKER_MODEL_ID=sultan/BioM-ELECTRA-Large-SQuAD2
+   export MCP_MODEL_ID=sultan/BioM-ELECTRA-Large-SQuAD2
    ```
 
 ### Run the Application
