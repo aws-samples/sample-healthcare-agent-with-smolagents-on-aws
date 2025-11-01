@@ -1412,7 +1412,8 @@ def enhanced_main():
         # Test MCP Container Service
         try:
             import requests
-            response = requests.get("http://mcp-server-service:8080/health", timeout=5)
+            response = requests.get("https://mcp-server-service:8080/health", timeout=5)
+            response.raise_for_status()
             print("✅ MCP Container Service: Available")
         except:
             print("❌ MCP Container Service: Not deployed (using fallback)")
