@@ -559,7 +559,7 @@ class SampleSageMakerEndpointModel:
 class SampleMCPContainerModel:
     def __init__(self, vector_store=None):
         self.vector_store = vector_store
-        self.mcp_service_url = os.getenv('MCP_SERVICE_URL', 'http://mcp-server-service:8080')
+        self.mcp_service_url = os.getenv('MCP_SERVICE_URL', 'https://mcp-server-service:8080')
 
     def generate(self, messages, **kwargs):
         return self.__call__(messages, **kwargs)

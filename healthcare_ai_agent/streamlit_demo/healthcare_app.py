@@ -32,7 +32,7 @@ SAGEMAKER_ENDPOINT_NAME = "healthcare-qa-endpoint-1"
 BEDROCK_MODEL_ID = os.getenv('BEDROCK_MODEL_ID', 'anthropic.claude-3-5-sonnet-20241022-v2:0')
 OPENSEARCH_DOMAIN = "healthcare-vector-store"
 OPENSEARCH_INDEX = "medical-knowledge"
-MCP_SERVICE_URL = os.getenv('MCP_SERVICE_URL', 'http://mcp-server-service:8080')
+MCP_SERVICE_URL = os.getenv('MCP_SERVICE_URL', 'https://mcp-server-service:8080')
 
 # OpenSearch Vector Store
 @st.cache_resource
