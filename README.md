@@ -20,6 +20,11 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
                       ↕
               ┌───────┴───────┐
               │  Smolagents   │
+              │     Agent     │
+              └───────┬───────┘
+                      ↕
+              ┌───────┴───────┐
+              │  SmoLAgents   │
               │   Framework   │
               └───────┬───────┘
                       ↕
