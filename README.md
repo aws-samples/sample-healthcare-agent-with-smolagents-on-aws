@@ -7,15 +7,16 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
 ![Healthcare AI Agent Architecture](https://img.shields.io/badge/Architecture-Multi--Model-blue)
 
 ```
+             
               ┌───────────────┐
               │   Streamlit   │
               │      UI       │
               └───────┬───────┘
                       ↕
-              ┌───────┴───────┐
-              │ Healthcare AI │
-              │     Agent     │
-              └───────┬───────┘
+              ┌───────┴───────┐          ┌───────────────┐
+              │ Healthcare AI │ ←──────→ │  OpenSearch   │
+              │     Agent     │          │ Vector Store  │
+              └───────┬───────┘          └───────────────┘
                       ↕
               ┌───────┴───────┐
               │  Smolagents   │
@@ -27,14 +28,7 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
    ┌────┴────┐   ┌────┴────┐   ┌────┴────┐
    │SageMaker│   │Bedrock  │   │   MCP   │
  │BioM-ELECTRA│  │ Claude  │  │BioM-ELECTRA│
-   └────┬────┘   └────┬────┘   └────┬────┘
-        ↕             ↕             ↕
-        └─────────────┼─────────────┘
-                      ↕
-              ┌───────┴───────┐
-              │  OpenSearch   │
-              │ Vector Store  │
-              └───────────────┘
+   └─────────┘   └─────────┘   └─────────┘
 ```
 
 **Flow:**
@@ -64,11 +58,21 @@ Please complete the following steps in your AWS account before deployment.
 
 ### 1. Request Amazon Bedrock model access
 
-Request access to the following Amazon Bedrock foundation models using the [official documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html).
+Amazon Bedrock foundation models are now automatically enabled for your AWS account. No manual access request is required.
 
-- Anthropic Claude 3.5 Sonnet
-- Anthropic Claude 3.5 Sonnet v2
-- Anthropic Claude 3 Sonnet
+**For Anthropic Claude models (first-time users):**
+- You may need to submit use case details before accessing Claude models
+- Navigate to the [Bedrock Model Catalog](https://console.aws.amazon.com/bedrock/home#/modelCatalog)
+- Select **Anthropic Claude 3.5 Sonnet** or **Claude 3.5 Sonnet v2**
+- Open the model in the playground to complete any required setup
+
+**Models used in this implementation:**
+- Anthropic Claude 3.5 Sonnet v2 (`anthropic.claude-3-5-sonnet-20241022-v2:0`)
+
+**Access Control:**
+Use IAM policies to manage model access permissions as needed for your organization.
+
+For complete model availability, review the [Bedrock documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html).
 
 ### 2. AWS Services Setup
 
