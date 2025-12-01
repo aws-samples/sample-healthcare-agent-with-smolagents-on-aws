@@ -27,13 +27,14 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
               │  SmoLAgents   │
               │   Framework   │
               └───────┬───────┘
-                      ↕
-        ┌─────────────┼─────────────┐
-        ↕             ↕             ↕
-   ┌────┴────┐   ┌────┴────┐   ┌────┴────┐
-   │SageMaker│   │Bedrock  │   │   MCP   │
- │BioM-ELECTRA│  │ Claude  │  │BioM-ELECTRA│
-   └─────────┘   └─────────┘   └─────────┘
+                              ↕
+        ┌─────────────────────┼─────────────────────┐
+        ↕                     ↕                     ↕
+   ┌────┴──────────┐   ┌──────┴──────┐   ┌────────┴────────────┐
+   │  SageMaker    │   │   Bedrock   │   │  Containerized      │
+   │ BioM-ELECTRA  │   │   Claude    │   │  Model Server       │
+   │               │   │             │   │  BioM-ELECTRA       │
+   └───────────────┘   └─────────────┘   └─────────────────────┘
 ```
 
 **Flow:**
@@ -41,7 +42,7 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
 2. **Healthcare Agent** processes the request
 3. **Smolagents Framework** orchestrates multiple models
 4. **OpenSearch** provides vector context to AI Models
-5. **AI Models** (SageMaker, Bedrock, MCP) generate contextual responses
+5. **AI Models** (SageMaker, Bedrock, Containerized) generate contextual responses
 6. **Responses** flow back through Smolagents Framework
 7. **Healthcare Agent** delivers final response to User
 8. **User** receives enhanced medical information via Streamlit UI 
@@ -54,7 +55,7 @@ A sample Healthcare AI Agent leveraging multiple AI models through Hugging Face 
 - **🔬 SageMaker Endpoint**: BioM-ELECTRA fine-tuned QA model for biomedical question answering
   > **✅ Implementation**: Using sultan/BioM-ELECTRA-Large-SQuAD2 fine-tuned for medical Q&A with enhanced fallback logic
 - **🧠 Amazon Bedrock**: Claude API for advanced medical analysis
-- **🔧 MCP Server**: Hugging Face Model Context Protocol integration with BioM-ELECTRA model
+- **🔧 Containerized Model Server**: Containerized deployment with BioM-ELECTRA model
 - **🔍 Amazon OpenSearch Service**: Vector similarity search for medical knowledge
 
 ## Prerequisites
@@ -116,7 +117,7 @@ Ensure you have appropriate permissions and access to:
    export OPENSEARCH_INDEX=medical-knowledge
    export BEDROCK_MODEL_ID=anthropic.claude-3-5-sonnet-20241022-v2:0
    export SAGEMAKER_MODEL_ID=sultan/BioM-ELECTRA-Large-SQuAD2
-   export MCP_MODEL_ID=sultan/BioM-ELECTRA-Large-SQuAD2
+   export CONTAINERIZED_MODEL_ID=sultan/BioM-ELECTRA-Large-SQuAD2
    ```
 
 ### Run the Application
@@ -129,12 +130,12 @@ streamlit run healthcare_app.py
 
 **Jupyter Notebook:**
 ```bash
-jupyter lab Smolagents_SageMaker_MCP_Bedrock_Opensearch.ipynb
+jupyter lab Smolagents_SageMaker_Bedrock_Opensearch.ipynb
 ```
 
 **Python Script:**
 ```bash
-python Smolagents_SageMaker_MCP_Bedrock_Opensearch.py
+python Smolagents_SageMaker_Bedrock_Opensearch.py
 ```
 
 ## 📁 Project Structure
@@ -142,16 +143,16 @@ python Smolagents_SageMaker_MCP_Bedrock_Opensearch.py
 ```
 sample-healthcare-agent-with-smolagents-on-aws/
 ├── README.md                                          # Project documentation
-├── Smolagents_SageMaker_MCP_Bedrock_Opensearch.py    # Complete implementation
-├── Smolagents_SageMaker_MCP_Bedrock_Opensearch.ipynb # Interactive notebook
+├── Smolagents_SageMaker_Bedrock_Opensearch.py        # Complete implementation
+├── Smolagents_SageMaker_Bedrock_Opensearch.ipynb     # Interactive notebook
 ├── healthcare_ai_agent/                              # Organized development structure
 │   ├── 📦 phase_00_installation/      # Package dependencies & setup
 │   ├── ⚙️  phase_01_config/           # AWS & environment configuration
 │   ├── 🔗 phase_02_compatibility/     # Messages API compatibility
 │   ├── 🔍 phase_03_vector_store/      # OpenSearch vector store
-│   ├── 🔧 phase_04_mcp_server/        # MCP server implementation
+│   ├── 🔧 phase_04_containerized_server/  # Containerized server implementation
 │   ├── 🔒 phase_04a_docker_sandbox/   # Docker security sandbox
-│   ├── 🤖 phase_05_models/            # Core AI models (SageMaker, MCP, Bedrock)
+│   ├── 🤖 phase_05_models/            # Core AI models (SageMaker, Containerized, Bedrock)
 │   ├── 🏥 phase_06_agent/             # Healthcare agent orchestrator
 │   ├── 💬 phase_07_interactive/       # Interactive assistant interface
 │   ├── 🚀 phase_08_enhanced_main/     # Enhanced main execution
@@ -191,11 +192,11 @@ The system provides educational information about common medications for demonst
 | `SAGEMAKER_ENDPOINT_NAME` | SageMaker endpoint | `healthcare-qa-endpoint-1` |
 | `BEDROCK_MODEL_ID` | Bedrock model ID | `anthropic.claude-3-5-sonnet-20241022-v2:0` |
 | `OPENSEARCH_DOMAIN` | OpenSearch domain | `healthcare-vector-store` |
-| `MCP_SERVICE_URL` | MCP server URL | `http://mcp-server-service:8080` |
+| `CONTAINERIZED_SERVICE_URL` | Containerized server URL | `http://containerized-server-service:8080` |
 | `ECS_CLUSTER_NAME` | ECS cluster name | `healthcare-agent-cluster` |
 | `OPENSEARCH_INDEX` | OpenSearch index name | `medical-knowledge` |
 | `SAGEMAKER_MODEL_ID` | SageMaker model identifier | `sultan/BioM-ELECTRA-Large-SQuAD2` |
-| `MCP_MODEL_ID` | MCP model identifier | `sultan/BioM-ELECTRA-Large-SQuAD2` |
+| `CONTAINERIZED_MODEL_ID` | Containerized model identifier | `sultan/BioM-ELECTRA-Large-SQuAD2` |
 
 
 ### AWS Services Required
@@ -208,8 +209,8 @@ The system provides educational information about common medications for demonst
 
 ## 🌟 Key Features
 
-- ✅ **Multi-Model Responses**: Compare outputs from SageMaker, MCP, and Bedrock for educational purposes
-- ✅ **Smart Fallbacks**: MCP uses built-in medical knowledge base, SageMaker/Bedrock fallback to curated knowledge when unavailable
+- ✅ **Multi-Model Responses**: Compare outputs from SageMaker, Containerized, and Bedrock for educational purposes
+- ✅ **Smart Fallbacks**: Containerized uses built-in medical knowledge base, SageMaker/Bedrock fallback to curated knowledge when unavailable
 - ✅ **Vector Context**: Relevant medical information retrieval for demonstration
 - ✅ **Educational Disclaimers**: Clear guidance on educational vs. clinical use
 - ✅ **Sample Configuration**: Environment variable configuration examples
@@ -222,8 +223,8 @@ The system provides educational information about common medications for demonst
 - ✅ **SageMaker Endpoint**: Sample deployment with BioM-ELECTRA QA model
 - ✅ **Bedrock Claude**: Available via API for demonstrations
 - ✅ **OpenSearch Vector Store**: Configured for educational examples
-- ⚠️ **MCP Container**: Not deployed - uses local fallback logic for demonstrations
-  > **Note**: MCP functionality works via built-in medical knowledge base. Container deployment available in `phase_10_container_deployment/` for testing purposes.
+- ⚠️ **Containerized Model**: Not deployed - uses local fallback logic for demonstrations
+  > **Note**: Containerized functionality works via built-in medical knowledge base. Container deployment available in `phase_10_container_deployment/` for testing purposes.
 
 ## 🔒 Security & Compliance
 
@@ -238,13 +239,21 @@ The system provides educational information about common medications for demonst
 
 ### Local Development
 ```bash
+# Option 1: Using the convenience script (recommended)
+cd healthcare_ai_agent/streamlit_demo
+export AWS_PROFILE=your-profile-name  # Set your AWS profile
+./run_app.sh
+
+# Option 2: Direct streamlit run
 streamlit run healthcare_ai_agent/streamlit_demo/healthcare_app.py
 ```
+
+> **Note**: The `run_app.sh` script automatically sets up the virtual environment, installs dependencies, and configures AWS credentials.
 
 ### Docker Container (for testing)
 ```bash
 # Container deployment via AWS ECS (scripts in phase_10)
-# Requires Docker images: healthcare-agent:latest and mcp-server:latest
+# Requires Docker images: healthcare-agent:latest and containerized-server:latest
 ```
 
 ### AWS ECS Deployment (sample)

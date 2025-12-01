@@ -2,14 +2,14 @@
 
 def enhanced_main():
     print("🚀 Sample Containerized Healthcare Agent - Complete Infrastructure")
-    print("🐳 Environment Variable Parameterized + Local MCP + AWS Infrastructure")
+    print("🐳 Environment Variable Parameterized + Local Containerized + AWS Infrastructure")
     print("="*80)
 
     print("\\nEnvironment Configuration:")
     print(f"AWS Region: {AWS_REGION}")
     print(f"SageMaker Model: {SAGEMAKER_MODEL_ID}")
     print(f"Bedrock Model: {BEDROCK_MODEL_ID}")
-    print(f"MCP Model: {MCP_MODEL_ID}")
+    print(f"Containerized Model: {CONTAINERIZED_MODEL_ID}")
     print(f"OpenSearch Domain: {OPENSEARCH_DOMAIN}")
     print(f"ECS Cluster: {ECS_CLUSTER_NAME}")
 
@@ -23,7 +23,7 @@ def enhanced_main():
     print("7. Compare all 3 models")
     print("8. Cleanup SageMaker endpoint")
     print("9. Test OpenSearch connection")
-    print("10. Test local MCP server")
+    print("10. Test containerized model server")
 
     choice = input("\\nSelect option (1-10): ").strip()
 
@@ -129,22 +129,22 @@ def enhanced_main():
         except:
             print("❌ Bedrock: Not available")
 
-        # Test HuggingFace MCP Server
-        mcp_server = LocalHuggingFaceMCPServer()
-        if mcp_server.start_server():
-            print("✅ HuggingFace MCP Server: Started")
-            mcp_server.stop_server()
+        # Test Containerized Model Server
+        containerized_server = LocalContainerizedModelServer()
+        if containerized_server.start_server():
+            print("✅ Containerized Model Server: Started")
+            containerized_server.stop_server()
         else:
-            print("❌ HuggingFace MCP Server: Failed")
+            print("❌ Containerized Model Server: Failed")
 
-        # Test MCP Container Service
+        # Test Containerized Model Service
         try:
             import requests
-            response = requests.get("https://mcp-server-service:8080/health", timeout=5)
+            response = requests.get("https://containerized-server-service:8080/health", timeout=5)
             response.raise_for_status()
-            print("✅ MCP Container Service: Available")
+            print("✅ Containerized Model Service: Available")
         except:
-            print("❌ MCP Container Service: Not deployed (using fallback)")
+            print("❌ Containerized Model Service: Not deployed (using fallback)")
 
         # Test ECS Cluster
         try:
@@ -181,11 +181,11 @@ def enhanced_main():
 
             model_names = {
                 "sagemaker": "🔬 SageMaker Endpoint",
-                "mcp": "🔧 Local MCP Server",
+                "containerized": "🔧 Local Containerized Server",
                 "bedrock": "🧠 Bedrock Claude API"
             }
 
-            for model_type in ["sagemaker", "mcp", "bedrock"]:
+            for model_type in ["sagemaker", "containerized", "bedrock"]:
                 print(f"\\n{model_names[model_type]}:")
                 try:
                     response = agent.run(test_query, model_type=model_type)
@@ -217,22 +217,22 @@ def enhanced_main():
             print("❌ OpenSearch connection failed")
 
     elif choice == "10":
-        # Test MCP server
-        mcp_server = LocalHuggingFaceMCPServer()
-        if mcp_server.start_server():
-            print("✅ MCP server test successful")
+        # Test Containerized server
+        containerized_server = LocalContainerizedModelServer()
+        if containerized_server.start_server():
+            print("✅ Containerized server test successful")
 
             # Test predictions
             test_queries = ["metformin effects", "drug interactions"]
             for query in test_queries:
-                result = mcp_server.predict(query)
+                result = containerized_server.predict(query)
                 print(f"Query: {query}")
-                print(f"MCP Response: {result}")
+                print(f"Containerized Response: {result}")
                 print()
 
-            mcp_server.stop_server()
+            containerized_server.stop_server()
         else:
-            print("❌ MCP server test failed")
+            print("❌ Containerized server test failed")
     else:
         print("Invalid option selected")
 

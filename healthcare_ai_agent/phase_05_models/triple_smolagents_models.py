@@ -10,7 +10,7 @@ from smolagents import CodeAgent, DuckDuckGoSearchTool
 AWS_REGION = os.getenv('AWS_REGION', 'us-west-2')
 BEDROCK_MODEL_ID = os.getenv('BEDROCK_MODEL_ID', 'anthropic.claude-3-5-sonnet-20241022-v2:0')
 SAGEMAKER_MODEL_ID = os.getenv('SAGEMAKER_MODEL_ID', 'sultan/BioM-ELECTRA-Large-SQuAD2')
-MCP_MODEL_ID = os.getenv('MCP_MODEL_ID', 'sultan/BioM-ELECTRA-Large-SQuAD2')
+CONTAINERIZED_MODEL_ID = os.getenv('CONTAINERIZED_MODEL_ID', 'sultan/BioM-ELECTRA-Large-SQuAD2')
 SAGEMAKER_ENDPOINT_NAME = os.getenv('SAGEMAKER_ENDPOINT_NAME', 'healthcare-qa-endpoint-1')
 OPENSEARCH_DOMAIN = os.getenv('OPENSEARCH_DOMAIN', 'healthcare-vector-store')
 OPENSEARCH_INDEX = os.getenv('OPENSEARCH_INDEX', 'medical-knowledge')
@@ -555,18 +555,18 @@ class SampleSageMakerEndpointModel:
                 return content
         return "medical query"
 
-# Hugging Face MCP Server
-class SampleMCPContainerModel:
+# Containerized Model Server
+class SampleContainerizedModel:
     def __init__(self, vector_store=None):
         self.vector_store = vector_store
-        self.mcp_service_url = os.getenv('MCP_SERVICE_URL', 'https://mcp-server-service:8080')
+        self.containerized_service_url = os.getenv('CONTAINERIZED_SERVICE_URL', 'https://mcp-server-service:8080')
 
     def generate(self, messages, **kwargs):
         return self.__call__(messages, **kwargs)
 
     def __call__(self, messages, **kwargs):
         query = self._extract_query(messages)
-        print(f"🔧 MCP Container processing: {query}")
+        print(f"🔧 Containerized Model processing: {query}")
 
         vector_context = ""
         if self.vector_store:
@@ -575,19 +575,19 @@ class SampleMCPContainerModel:
                 print(f"🔍 Vector Context: {vector_context}")
 
         try:
-            mcp_response = self._call_mcp_container(query)
-            print(f"📦 MCP Container response received")
-            method_label = "MCP Container"
+            containerized_response = self._call_containerized_model(query)
+            print(f"📦 Containerized Model response received")
+            method_label = "Containerized Model"
         except Exception as e:
-            print(f"❌ MCP Container error: {str(e)}")
-            mcp_response = self._fallback_mcp_processing(query)
-            print(f"💊 MCP Fallback Response: {mcp_response}")
-            method_label = "MCP (Fallback)"
+            print(f"❌ Containerized Model error: {str(e)}")
+            containerized_response = self._fallback_containerized_processing(query)
+            print(f"💊 Containerized Fallback Response: {containerized_response}")
+            method_label = "Containerized (Fallback)"
 
         if vector_context:
-            response_text = f"{method_label} + Vector + DB: Vector Context: {vector_context} | MCP Response: {mcp_response}"
+            response_text = f"{method_label} + Vector + DB: Vector Context: {vector_context} | Containerized Response: {containerized_response}"
         else:
-            response_text = f"{method_label} + DB: MCP Response: {mcp_response}"
+            response_text = f"{method_label} + DB: Containerized Response: {containerized_response}"
 
         code_response = f'<code>\nfinal_answer("{response_text}")\n</code>'
         return type('ChatCompletion', (), {
@@ -595,24 +595,24 @@ class SampleMCPContainerModel:
             'token_usage': type('Usage', (), {'input_tokens': 10, 'output_tokens': 20})()
         })()
 
-    def _call_mcp_container(self, query):
+    def _call_containerized_model(self, query):
         try:
             payload = {"query": query}
             response = requests.post(
-                f"{self.mcp_service_url}/predict",
+                f"{self.containerized_service_url}/predict",
                 json=payload,
                 timeout=10,
                 headers={'Content-Type': 'application/json'}
             )
             response.raise_for_status()
             result = response.json()
-            return result.get('prediction', 'MCP Container response')
+            return result.get('prediction', 'Containerized Model response')
         except requests.exceptions.RequestException as e:
-            raise Exception(f"MCP Container communication failed: {str(e)}")
+            raise Exception(f"Containerized Model communication failed: {str(e)}")
 
-    def _fallback_mcp_processing(self, query):
+    def _fallback_containerized_processing(self, query):
         query_lower = query.lower()
-        print(f"🔍 MCP Fallback processing query: '{query_lower}'")
+        print(f"🔍 Containerized Fallback processing query: '{query_lower}'")
 
         medical_knowledge = {
             "metformin": {
@@ -689,6 +689,6 @@ class SampleMCPContainerModel:
 
 print("✅ Phase 5: Triple Model smolagents Healthcare Agent using Docker Sandbox loaded")
 print("🔒 Security: Multi-layer Docker approach with fallback warnings")
-print("🏥 Models: SageMaker + MCP + Bedrock with SmoLAgents integration")
+print("🏥 Models: SageMaker + Containerized + Bedrock with SmoLAgents integration")
 
 

@@ -2,12 +2,12 @@
 
 def sample_interactive_healthcare_assistant():
     print("\\n" + "="*80)
-    print("🔬 Sample Healthcare Assistant with Hugging Face MCP Server")
+    print("🔬 Sample Healthcare Assistant with Containerized Model Server")
     print("🐳 Environment Variable Parameterized Deployment")
-    print("✅ SmoLAgents + Messages API + HuggingFace MCP + Vector Store")
+    print("✅ SmoLAgents + Messages API + Containerized Model + Vector Store")
     print("\\nCommands:")
     print("  - '1' for SageMaker Endpoint")
-    print("  - '2' for Hugging Face MCP Server")
+    print("  - '2' for Containerized Model Server")
     print("  - '3' for Bedrock Claude API")
     print("  - 'compare <question>' to see all three responses")
     print("  - 'exit' to quit")
@@ -29,7 +29,7 @@ def sample_interactive_healthcare_assistant():
 
     model_names = {
         "sagemaker": "SageMaker Endpoint",
-        "mcp": "Hugging Face MCP Server",
+        "containerized": "Containerized Model Server",
         "bedrock": "Bedrock Claude API"
     }
 
@@ -46,7 +46,7 @@ def sample_interactive_healthcare_assistant():
                 print(f"🔄 Switched to: {model_names[current_model]}")
                 continue
             elif user_input == '2':
-                current_model = "mcp"
+                current_model = "containerized"
                 print(f"🔄 Switched to: {model_names[current_model]}")
                 continue
             elif user_input == '3':
@@ -59,7 +59,7 @@ def sample_interactive_healthcare_assistant():
                     print(f"\\n🔍 3-MODEL COMPARISON: {query}")
                     print("-" * 60)
 
-                    for model_type in ["sagemaker", "mcp", "bedrock"]:
+                    for model_type in ["sagemaker", "containerized", "bedrock"]:
                         print(f"\\n{model_names[model_type]}:")
                         try:
                             response = agent.run(query, model_type=model_type)

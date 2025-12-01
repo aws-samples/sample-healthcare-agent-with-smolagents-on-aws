@@ -3,10 +3,11 @@
 
 # Install required packages (uncomment and run in Jupyter/Colab environment)
 # !pip install ddgs 'smolagents[docker]' transformers torch boto3 opensearch-py requests-aws4auth
+
 """
 Containerized Healthcare AI Agent - SmoLAgents + DuckDuckGo Search Tool + Medical Knowledge Database
-Sample Implementation with Hugging Face MCP Server
-Amazon SageMaker AI + SmoLAgents Framework + Hugging Face MCP Server + Amazon Bedrock + Amazon OpenSearch Integration
+Sample Implementation with Containerized Model Server
+Amazon SageMaker AI + SmoLAgents Framework + Containerized Model Server + Amazon Bedrock + Amazon OpenSearch Integration
 Environment Variable Parameterization for Sample Deployment
 
 """
@@ -31,7 +32,7 @@ from requests_aws4auth import AWS4Auth
 AWS_REGION = os.getenv('AWS_REGION', 'us-west-2')
 ECS_CLUSTER_NAME = os.getenv('ECS_CLUSTER_NAME', 'healthcare-agent-cluster')
 HEALTHCARE_SERVICE_NAME = os.getenv('HEALTHCARE_SERVICE_NAME', 'healthcare-agent-service')
-MCP_SERVICE_NAME = os.getenv('MCP_SERVICE_NAME', 'mcp-server-service')
+CONTAINERIZED_SERVICE_NAME = os.getenv('CONTAINERIZED_SERVICE_NAME', 'containerized-server-service')
 
 # OpenSearch Configuration
 OPENSEARCH_DOMAIN = os.getenv('OPENSEARCH_DOMAIN', 'healthcare-vector-store')
@@ -40,12 +41,12 @@ OPENSEARCH_INDEX = os.getenv('OPENSEARCH_INDEX', 'medical-knowledge')
 # Model Configuration
 SAGEMAKER_MODEL_ID = os.getenv('SAGEMAKER_MODEL_ID', 'sultan/BioM-ELECTRA-Large-SQuAD2')
 BEDROCK_MODEL_ID = os.getenv('BEDROCK_MODEL_ID', 'anthropic.claude-3-5-sonnet-20241022-v2:0')
-MCP_MODEL_ID = os.getenv('MCP_MODEL_ID', 'sultan/BioM-ELECTRA-Large-SQuAD2')
+CONTAINERIZED_MODEL_ID = os.getenv('CONTAINERIZED_MODEL_ID', 'sultan/BioM-ELECTRA-Large-SQuAD2')
 SAGEMAKER_ENDPOINT_NAME = os.getenv('SAGEMAKER_ENDPOINT_NAME', 'healthcare-qa-endpoint-1')
 
 # Container Configuration
 HEALTHCARE_AGENT_IMAGE = os.getenv('HEALTHCARE_AGENT_IMAGE', 'healthcare-agent:latest')
-MCP_SERVER_IMAGE = os.getenv('MCP_SERVER_IMAGE', 'mcp-server:latest')
+CONTAINERIZED_SERVER_IMAGE = os.getenv('CONTAINERIZED_SERVER_IMAGE', 'containerized-server:latest')
 ECR_REPOSITORY_URI = os.getenv('ECR_REPOSITORY_URI', '123456789012.dkr.ecr.us-west-2.amazonaws.com')
 
 # Set up AWS session
@@ -65,7 +66,7 @@ print(f"🐳 Cluster: {ECS_CLUSTER_NAME}")
 print(f"🔍 OpenSearch Domain: {OPENSEARCH_DOMAIN}")
 print(f"🏥 SageMaker Model: {SAGEMAKER_MODEL_ID}")
 print(f"🧠 Bedrock Model: {BEDROCK_MODEL_ID}")
-print(f"🔧 MCP Model: {MCP_MODEL_ID}")
+print(f"🔧 Containerized Model: {CONTAINERIZED_MODEL_ID}")
 
 # Import SmoLAgents
 from smolagents import CodeAgent, DuckDuckGoSearchTool, AmazonBedrockServerModel
@@ -215,13 +216,13 @@ class SampleOpenSearchVectorStore:
 print("✅ Phase 3: OpenSearch Vector Store loaded")
 
 
-###### PHASE 4: LOCAL HUGGING FACE MCP SERVER
+###### PHASE 4: LOCAL CONTAINERIZED MODEL SERVER
 
 import json
 from transformers import pipeline
 
-class HuggingFaceMCPServer:
-    """Internal MCP Server class - no longer embedded as string"""
+class HuggingFaceContainerizedServer:
+    """Internal Containerized Server class - no longer embedded as string"""
     def __init__(self, model_id):
         self.model_id = model_id
         self.model = None
@@ -235,23 +236,23 @@ class HuggingFaceMCPServer:
         if not self.model:
             self.load_model()
         result = self.model(text[:100])  # Limit input
-        return f"MCP: {str(result)[:50]}"  # Limit output
+        return f"Containerized: {str(result)[:50]}"  # Limit output
 
-class LocalHuggingFaceMCPServer:
+class LocalContainerizedModelServer:
     def __init__(self, model_id=None):
-        self.model_id = model_id or MCP_MODEL_ID
+        self.model_id = model_id or CONTAINERIZED_MODEL_ID
         self.model = None
-        self.mcp_server = None
+        self.containerized_server = None
 
     def start_server(self):
-        """Initialize MCP server directly - no subprocess or file creation"""
+        """Initialize Containerized server directly - no subprocess or file creation"""
         try:
-            self.mcp_server = HuggingFaceMCPServer(self.model_id)
-            result = self.mcp_server.load_model()
+            self.containerized_server = HuggingFaceContainerizedServer(self.model_id)
+            result = self.containerized_server.load_model()
             print(f"✅ {result}")
             return True
         except Exception as e:
-            print(f"❌ MCP server start failed: {str(e)[:50]}")
+            print(f"❌ Containerized server start failed: {str(e)[:50]}")
             return False
 
     def predict(self, text):
@@ -309,25 +310,25 @@ class LocalHuggingFaceMCPServer:
 
             if "side effects" in text_lower:
                 common = ", ".join(drug_info["side_effects"]["common"])
-                return f"MCP: {drug_found.title()} side effects: {common}. Serious: {drug_info['side_effects']['serious'][0]}."
+                return f"Containerized: {drug_found.title()} side effects: {common}. Serious: {drug_info['side_effects']['serious'][0]}."
             elif "monitor" in text_lower:
                 monitoring = ", ".join(drug_info["monitoring"])
-                return f"MCP: Monitor {monitoring} when taking {drug_found}."
+                return f"Containerized: Monitor {monitoring} when taking {drug_found}."
             elif "about" in text_lower:
-                return f"MCP: {drug_found.title()} is a {drug_info['drug_class']}. {drug_info['mechanism']}."
+                return f"Containerized: {drug_found.title()} is a {drug_info['drug_class']}. {drug_info['mechanism']}."
             else:
-                return f"MCP: {drug_found.title()} is a {drug_info['drug_class']} medication."
+                return f"Containerized: {drug_found.title()} is a {drug_info['drug_class']} medication."
 
         # Fallback for unknown drugs
-        return f"MCP: Medical analysis for '{text[:40]}' - consult healthcare provider."
+        return f"Containerized: Medical analysis for '{text[:40]}' - consult healthcare provider."
 
     def stop_server(self):
         """Clean shutdown - no subprocess to terminate"""
-        if self.mcp_server:
-            self.mcp_server = None
-            print("✅ MCP server stopped")
+        if self.containerized_server:
+            self.containerized_server = None
+            print("✅ Containerized server stopped")
 
-print("✅ Phase 4: Local HuggingFace MCP Server loaded")
+print("✅ Phase 4: Local Containerized Model Server loaded")
 
 
 ###### PHASE 4A: DOCKER SANDBOX SECURITY IMPLEMENTATION
@@ -1011,18 +1012,18 @@ class SampleSageMakerEndpointModel:
                 return content
         return "medical query"
 
-# Hugging Face MCP Server
-class SampleMCPContainerModel:
+# Containerized Model Server
+class SampleContainerizedModel:
     def __init__(self, vector_store=None):
         self.vector_store = vector_store
-        self.mcp_service_url = os.getenv('MCP_SERVICE_URL', 'https://mcp-server-service:8080')
+        self.containerized_service_url = os.getenv('CONTAINERIZED_SERVICE_URL', 'https://containerized-server-service:8080')
 
     def generate(self, messages, **kwargs):
         return self.__call__(messages, **kwargs)
 
     def __call__(self, messages, **kwargs):
         query = self._extract_query(messages)
-        print(f"🔧 MCP Container processing: {query}")
+        print(f"🔧 Containerized Model processing: {query}")
 
         vector_context = ""
         if self.vector_store:
@@ -1031,19 +1032,19 @@ class SampleMCPContainerModel:
                 print(f"🔍 Vector Context: {vector_context}")
 
         try:
-            mcp_response = self._call_mcp_container(query)
-            print(f"📦 MCP Container response received")
-            method_label = "MCP Container"
+            containerized_response = self._call_containerized_model(query)
+            print(f"📦 Containerized Server response received")
+            method_label = "Containerized Model"
         except Exception as e:
-            print(f"❌ MCP Container error: {str(e)}")
-            mcp_response = self._fallback_mcp_processing(query)
-            print(f"💊 MCP Fallback Response: {mcp_response}")
-            method_label = "MCP (Fallback)"
+            print(f"❌ Containerized Server error: {str(e)}")
+            containerized_response = self._fallback_containerized_processing(query)
+            print(f"💊 Containerized Server Fallback Response: {containerized_response}")
+            method_label = "Containerized Server (Fallback)"
 
         if vector_context:
-            response_text = f"{method_label} + Vector + DB: Vector Context: {vector_context} | MCP Response: {mcp_response}"
+            response_text = f"{method_label} + Vector + DB: Vector Context: {vector_context} | Containerized Server Response: {containerized_response}"
         else:
-            response_text = f"{method_label} + DB: MCP Response: {mcp_response}"
+            response_text = f"{method_label} + DB: Containerized Server Response: {containerized_response}"
 
         code_response = f'<code>\nfinal_answer("{response_text}")\n</code>'
         return type('ChatCompletion', (), {
@@ -1051,24 +1052,24 @@ class SampleMCPContainerModel:
             'token_usage': type('Usage', (), {'input_tokens': 10, 'output_tokens': 20})()
         })()
 
-    def _call_mcp_container(self, query):
+    def _call_containerized_model(self, query):
         try:
             payload = {"query": query}
             response = requests.post(
-                f"{self.mcp_service_url}/predict",
+                f"{self.containerized_service_url}/predict",
                 json=payload,
                 timeout=10,
                 headers={'Content-Type': 'application/json'}
             )
             response.raise_for_status()
             result = response.json()
-            return result.get('prediction', 'MCP Container response')
+            return result.get('prediction', 'Containerized Server response')
         except requests.exceptions.RequestException as e:
-            raise Exception(f"MCP Container communication failed: {str(e)}")
+            raise Exception(f"Containerized Server communication failed: {str(e)}")
 
-    def _fallback_mcp_processing(self, query):
+    def _fallback_containerized_processing(self, query):
         query_lower = query.lower()
-        print(f"🔍 MCP Fallback processing query: '{query_lower}'")
+        print(f"🔍 Containerized Server Fallback processing query: '{query_lower}'")
 
         medical_knowledge = {
             "metformin": {
@@ -1145,7 +1146,7 @@ class SampleMCPContainerModel:
 
 print("✅ Phase 5: Triple Model smolagents Healthcare Agent using Docker Sandbox loaded")
 print("🔒 Security: Multi-layer Docker approach with fallback warnings")
-print("🏥 Models: SageMaker + MCP + Bedrock with SmoLAgents integration")
+print("🏥 Models: SageMaker + Containerized Server + Bedrock with SmoLAgents integration")
 
 
 ###### PHASE 6: TRIPLE HEALTHCARE AGENT
@@ -1157,31 +1158,31 @@ class SampleTripleHealthcareAgent:
 
         # Initialize models
         self.sagemaker_model = SampleSageMakerEndpointModel(endpoint_name, vector_store)
-        self.mcp_model = SampleMCPContainerModel(vector_store)
+        self.containerized_model = SampleContainerizedModel(vector_store)
         self.bedrock_model = SampleBedrockClaudeModel(vector_store=vector_store)
 
         # Create agents
         self.sagemaker_agent = SampleHealthcareCodeAgent(self.sagemaker_model, "SageMaker", vector_store)
-        self.mcp_agent = SampleHealthcareCodeAgent(self.mcp_model, "MCP", vector_store)
+        self.containerized_agent = SampleHealthcareCodeAgent(self.containerized_model, "Containerized Server", vector_store)
         self.bedrock_smol_agent = SampleBedrockSmoLAgent(vector_store=vector_store)
 
         print("🔬 Sample Triple Healthcare Agent ready!")
-        print("🔄 Interactive switching: SageMaker, MCP, Bedrock")
+        print("🔄 Interactive switching: SageMaker, Containerized Server, Bedrock")
         if vector_store:
             print("🔍 Enhanced with OpenSearch vector store")
 
     def run(self, query, model_type="sagemaker"):
         limited_query = query[:100]  # Limit query length
 
-        if model_type == "mcp":
-            return self.mcp_agent.run(limited_query)
+        if model_type == "containerized":
+            return self.containerized_agent.run(limited_query)
         elif model_type == "bedrock":
             return self.bedrock_smol_agent.run(limited_query)
         else:
             return self.sagemaker_agent.run(limited_query)
 
     def get_available_models(self):
-        return ["sagemaker", "mcp", "bedrock"]
+        return ["sagemaker", "containerized", "bedrock"]
 
 print("✅ Phase 6: Triple Healthcare Agent loaded")
 
@@ -1190,12 +1191,12 @@ print("✅ Phase 6: Triple Healthcare Agent loaded")
 
 def sample_interactive_healthcare_assistant():
     print("\\n" + "="*80)
-    print("🔬 Sample Healthcare Assistant with Hugging Face MCP Server")
+    print("🔬 Sample Healthcare Assistant with Containerized Model Server")
     print("🐳 Environment Variable Parameterized Deployment")
-    print("✅ SmoLAgents + Messages API + HuggingFace MCP + Vector Store")
+    print("✅ SmoLAgents + Messages API + Containerized Model + Vector Store")
     print("\\nCommands:")
     print("  - '1' for SageMaker Endpoint")
-    print("  - '2' for Hugging Face MCP Server")
+    print("  - '2' for Containerized Model Server")
     print("  - '3' for Bedrock Claude API")
     print("  - 'compare <question>' to see all three responses")
     print("  - 'exit' to quit")
@@ -1217,7 +1218,7 @@ def sample_interactive_healthcare_assistant():
 
     model_names = {
         "sagemaker": "SageMaker Endpoint",
-        "mcp": "Hugging Face MCP Server",
+        "containerized": "Containerized Model Server",
         "bedrock": "Bedrock Claude API"
     }
 
@@ -1234,7 +1235,7 @@ def sample_interactive_healthcare_assistant():
                 print(f"🔄 Switched to: {model_names[current_model]}")
                 continue
             elif user_input == '2':
-                current_model = "mcp"
+                current_model = "containerized"
                 print(f"🔄 Switched to: {model_names[current_model]}")
                 continue
             elif user_input == '3':
@@ -1247,7 +1248,7 @@ def sample_interactive_healthcare_assistant():
                     print(f"\\n🔍 3-MODEL COMPARISON: {query}")
                     print("-" * 60)
 
-                    for model_type in ["sagemaker", "mcp", "bedrock"]:
+                    for model_type in ["sagemaker", "containerized", "bedrock"]:
                         print(f"\\n{model_names[model_type]}:")
                         try:
                             response = agent.run(query, model_type=model_type)
@@ -1274,14 +1275,14 @@ print("✅ Phase 7: Interactive Healthcare Assistant loaded")
 
 def enhanced_main():
     print("🚀 Sample Containerized Healthcare Agent - Complete Infrastructure")
-    print("🐳 Environment Variable Parameterized + Local MCP + AWS Infrastructure")
+    print("🐳 Environment Variable Parameterized + Local Containerized + AWS Infrastructure")
     print("="*80)
 
     print("\\nEnvironment Configuration:")
     print(f"AWS Region: {AWS_REGION}")
     print(f"SageMaker Model: {SAGEMAKER_MODEL_ID}")
     print(f"Bedrock Model: {BEDROCK_MODEL_ID}")
-    print(f"MCP Model: {MCP_MODEL_ID}")
+    print(f"Containerized Model: {CONTAINERIZED_MODEL_ID}")
     print(f"OpenSearch Domain: {OPENSEARCH_DOMAIN}")
     print(f"ECS Cluster: {ECS_CLUSTER_NAME}")
 
@@ -1295,7 +1296,7 @@ def enhanced_main():
     print("7. Compare all 3 models")
     print("8. Cleanup SageMaker endpoint")
     print("9. Test OpenSearch connection")
-    print("10. Test local MCP server")
+    print("10. Test local Containerized server")
 
     choice = input("\\nSelect option (1-10): ").strip()
 
@@ -1401,22 +1402,22 @@ def enhanced_main():
         except:
             print("❌ Bedrock: Not available")
 
-        # Test HuggingFace MCP Server
-        mcp_server = LocalHuggingFaceMCPServer()
-        if mcp_server.start_server():
-            print("✅ HuggingFace MCP Server: Started")
-            mcp_server.stop_server()
+        # Test Containerized Model Server
+        containerized_server = LocalContainerizedModelServer()
+        if containerized_server.start_server():
+            print("✅ Containerized Model Server: Started")
+            containerized_server.stop_server()
         else:
-            print("❌ HuggingFace MCP Server: Failed")
+            print("❌ Containerized Model Server: Failed")
 
-        # Test MCP Container Service
+        # Test Containerized Service
         try:
             import requests
-            response = requests.get("https://mcp-server-service:8080/health", timeout=5)
+            response = requests.get("https://containerized-server-service:8080/health", timeout=5)
             response.raise_for_status()
-            print("✅ MCP Container Service: Available")
+            print("✅ Containerized Service: Available")
         except:
-            print("❌ MCP Container Service: Not deployed (using fallback)")
+            print("❌ Containerized Service: Not deployed (using fallback)")
 
         # Test ECS Cluster
         try:
@@ -1453,11 +1454,11 @@ def enhanced_main():
 
             model_names = {
                 "sagemaker": "🔬 SageMaker Endpoint",
-                "mcp": "🔧 Local MCP Server",
+                "containerized": "🔧 Local Containerized Server",
                 "bedrock": "🧠 Bedrock Claude API"
             }
 
-            for model_type in ["sagemaker", "mcp", "bedrock"]:
+            for model_type in ["sagemaker", "containerized", "bedrock"]:
                 print(f"\\n{model_names[model_type]}:")
                 try:
                     response = agent.run(test_query, model_type=model_type)
@@ -1489,22 +1490,22 @@ def enhanced_main():
             print("❌ OpenSearch connection failed")
 
     elif choice == "10":
-        # Test MCP server
-        mcp_server = LocalHuggingFaceMCPServer()
-        if mcp_server.start_server():
-            print("✅ MCP server test successful")
+        # Test Containerized server
+        containerized_server = LocalHuggingFaceContainerizedServer()
+        if containerized_server.start_server():
+            print("✅ Containerized server test successful")
 
             # Test predictions
             test_queries = ["metformin effects", "drug interactions"]
             for query in test_queries:
-                result = mcp_server.predict(query)
+                result = containerized_server.predict(query)
                 print(f"Query: {query}")
-                print(f"MCP Response: {result}")
+                print(f"Containerized Server Response: {result}")
                 print()
 
-            mcp_server.stop_server()
+            containerized_server.stop_server()
         else:
-            print("❌ MCP server test failed")
+            print("❌ Containerized server test failed")
     else:
         print("Invalid option selected")
 
@@ -1675,7 +1676,7 @@ class SampleContainerDeploymentManager:
                         {"name": "SAGEMAKER_ENDPOINT_NAME", "value": SAGEMAKER_ENDPOINT_NAME},
                         {"name": "BEDROCK_MODEL_ID", "value": BEDROCK_MODEL_ID},
                         {"name": "OPENSEARCH_DOMAIN", "value": OPENSEARCH_DOMAIN},
-                        {"name": "MCP_MODEL_ID", "value": MCP_MODEL_ID}
+                        {"name": "CONTAINERIZED_MODEL_ID", "value": CONTAINERIZED_MODEL_ID}
                     ]
                 }]
             }
@@ -1816,7 +1817,11 @@ def cleanup_sagemaker_endpoint(endpoint_name=None):
 print("✅ Phase 12: SageMaker Utilities loaded with given environment variables")
 
 
+##### Phase 13: Execute the main function
+
 if __name__ == "__main__":
     # Uncomment the line below to run the interactive healthcare assistant
     # enhanced_main()
     pass
+
+

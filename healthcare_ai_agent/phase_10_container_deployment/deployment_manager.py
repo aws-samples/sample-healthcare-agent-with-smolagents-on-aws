@@ -32,7 +32,7 @@ class SampleContainerDeploymentManager:
                         {"name": "SAGEMAKER_ENDPOINT_NAME", "value": SAGEMAKER_ENDPOINT_NAME},
                         {"name": "BEDROCK_MODEL_ID", "value": BEDROCK_MODEL_ID},
                         {"name": "OPENSEARCH_DOMAIN", "value": OPENSEARCH_DOMAIN},
-                        {"name": "MCP_MODEL_ID", "value": MCP_MODEL_ID}
+                        {"name": "CONTAINERIZED_MODEL_ID", "value": CONTAINERIZED_MODEL_ID}
                     ]
                 }]
             }

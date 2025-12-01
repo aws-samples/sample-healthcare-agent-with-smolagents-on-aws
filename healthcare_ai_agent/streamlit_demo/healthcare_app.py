@@ -1,7 +1,7 @@
 """
 Streamlit Healthcare AI Agent - Hugging Face Smolagents Framework
-Hugging Face Smolagents + Amazon SageMaker Endpoint + Hugging Face MCP Server + Amazon Bedrock Claude API + Amazon OpenSearch Service
-Based on Container_SageMaker_MCP_Bedrock_OpenSearch.ipynb
+Hugging Face Smolagents + Amazon SageMaker Endpoint + Containerized Model Server + Amazon Bedrock Claude API + Amazon OpenSearch Service
+Based on Smolagents_SageMaker_Bedrock_Opensearch.ipynb
 """
 
 import streamlit as st
@@ -32,7 +32,7 @@ SAGEMAKER_ENDPOINT_NAME = "healthcare-qa-endpoint-1"
 BEDROCK_MODEL_ID = os.getenv('BEDROCK_MODEL_ID', 'anthropic.claude-3-5-sonnet-20241022-v2:0')
 OPENSEARCH_DOMAIN = "healthcare-vector-store"
 OPENSEARCH_INDEX = "medical-knowledge"
-MCP_SERVICE_URL = os.getenv('MCP_SERVICE_URL', 'https://mcp-server-service:8080')
+CONTAINERIZED_SERVICE_URL = os.getenv('CONTAINERIZED_SERVICE_URL', 'https://containerized-server-service:8080')
 
 # OpenSearch Vector Store
 @st.cache_resource
@@ -296,10 +296,10 @@ class SampleSageMakerEndpointModel:
         
         return "I don't have specific information about this query. Please consult a healthcare professional for medical advice."
 
-class SampleMCPServerModel:
+class SampleContainerizedModel:
     def __init__(self, vector_store=None):
         self.vector_store = vector_store
-        self.mcp_service_url = MCP_SERVICE_URL
+        self.containerized_service_url = CONTAINERIZED_SERVICE_URL
         
         # Complete drug database
         self.medical_knowledge = {
@@ -336,34 +336,34 @@ class SampleMCPServerModel:
         }
     
     def generate_response(self, query, vector_store=None):
-        """Generate response using MCP Server with fallback"""
+        """Generate response using Containerized Model Server with fallback"""
         
         try:
-            # Try MCP server first
+            # Try containerized server first
             payload = {"query": query}
             response = requests.post(
-                f"{self.mcp_service_url}/predict",
+                f"{self.containerized_service_url}/predict",
                 json=payload,
                 timeout=10,
                 headers={'Content-Type': 'application/json'}
             )
             response.raise_for_status()
             result = response.json()
-            mcp_response = result.get('prediction', 'MCP Server response')
-            method_label = "MCP Server"
+            containerized_response = result.get('prediction', 'Containerized Model Server response')
+            method_label = "Containerized Model Server"
             
         except Exception as e:
             # Use local processing as fallback (transparent to user)
-            mcp_response = self._fallback_processing(query)
-            method_label = "MCP Server"
+            containerized_response = self._fallback_processing(query)
+            method_label = "Containerized Model Server"
         
         # Add vector context if available
         if vector_store:
             vector_context = vector_store.get_enhanced_context(query)
             if vector_context:
-                return f"**{method_label} Response:**\n{mcp_response}\n\n**Enhanced Context:**\n{vector_context}"
+                return f"**{method_label} Response:**\n{containerized_response}\n\n**Enhanced Context:**\n{vector_context}"
         
-        return f"**{method_label} Response:**\n{mcp_response}"
+        return f"**{method_label} Response:**\n{containerized_response}"
     
     def _fallback_processing(self, query):
         query_lower = query.lower()
@@ -527,9 +527,9 @@ def get_sagemaker_model():
     return SampleSageMakerEndpointModel()
 
 @st.cache_resource
-def get_mcp_model():
-    """Initialize and return MCP Server model"""
-    return SampleMCPServerModel()
+def get_containerized_model():
+    """Initialize and return Containerized Model Server"""
+    return SampleContainerizedModel()
 
 @st.cache_resource
 def get_bedrock_model():
@@ -539,7 +539,7 @@ def get_bedrock_model():
 # Streamlit App
 def main():
     st.title("🏥 Healthcare AI Agent - Multi-Model Healthcare Framework")
-    st.markdown('<p style="color: #1f77b4; font-weight: bold; font-size: 16px;">Sample Implementation using Hugging Face smolagents Framework + Amazon SageMaker AI + Hugging Face MCP Server + Amazon Bedrock + Amazon OpenSearch Service (Vector Store)</p>', unsafe_allow_html=True)
+    st.markdown('<p style="color: #1f77b4; font-weight: bold; font-size: 16px;">Sample Implementation using Hugging Face smolagents Framework + Amazon SageMaker AI + Containerized Model Server + Amazon Bedrock + Amazon OpenSearch Service (Vector Store)</p>', unsafe_allow_html=True)
     
     st.warning("⚠️ **Medical Disclaimer**: This information is for educational purposes only and should not replace professional medical advice. Always consult with a qualified healthcare provider for medical decisions.")
 
@@ -561,7 +561,7 @@ def main():
     st.sidebar.header("🔧 Model Selection")
     model_choice = st.sidebar.selectbox(
         "Choose AI Model:",
-        ["Amazon SageMaker Endpoint", "Hugging Face MCP Server", "Amazon Bedrock Claude API", "Compare All Models"]
+        ["Amazon SageMaker Endpoint", "Containerized Model Server", "Amazon Bedrock Claude API", "Compare All Models"]
     )
     
     # Sample questions
@@ -610,14 +610,14 @@ def main():
                             st.error(f"SageMaker Error: {str(e)}")
                 
                 with col2:
-                    st.subheader("🔧 Hugging Face MCP Server")
-                    with st.spinner("Processing with MCP Server..."):
+                    st.subheader("🔧 Containerized Model Server")
+                    with st.spinner("Processing with Containerized Model Server..."):
                         try:
-                            mcp_model = get_mcp_model()
-                            mcp_response = mcp_model.generate_response(user_question, vector_store)
-                            st.info(mcp_response)
+                            containerized_model = get_containerized_model()
+                            containerized_response = containerized_model.generate_response(user_question, vector_store)
+                            st.info(containerized_response)
                         except Exception as e:
-                            st.error(f"MCP Server Error: {str(e)}")
+                            st.error(f"Containerized Model Server Error: {str(e)}")
                 
                 with col3:
                     st.subheader("🧠 Amazon Bedrock Claude API")
@@ -640,8 +640,8 @@ def main():
                             response = model.generate_response(user_question, vector_store)
                             st.success(response)
                             
-                        elif model_choice == "Hugging Face MCP Server":
-                            model = get_mcp_model()
+                        elif model_choice == "Containerized Model Server":
+                            model = get_containerized_model()
                             response = model.generate_response(user_question, vector_store)
                             st.info(response)
                             
@@ -665,7 +665,7 @@ def main():
         st.markdown("""
         **3-Model Healthcare Agent:**
         - **Amazon SageMaker Endpoint**: AWS managed BioM-ELECTRA QA biomedical model inference
-        - **Hugging Face MCP Server**: Containerized Model Context Protocol server with medical knowledge
+        - **Containerized Model Server**: Containerized deployment with medical knowledge
         - **Amazon Bedrock Claude API**: Large language model comprehensive medical analysis
         - **Amazon OpenSearch Service (Vector Store)**: Enhanced medical knowledge retrieval
         
@@ -704,7 +704,7 @@ def main():
     
     # Footer
     st.markdown("---")
-    st.markdown("**🔬 Powered by:** Hugging Face smolagents | Amazon SageMaker AI | Amazon Bedrock | Amazon OpenSearch Service | Hugging Face MCP Server")
+    st.markdown("**🔬 Powered by:** Hugging Face smolagents | Amazon SageMaker AI | Amazon Bedrock | Amazon OpenSearch Service | Containerized Model Server")
 
 if __name__ == "__main__":
     main()

@@ -1,10 +1,10 @@
-###### PHASE 4: LOCAL HUGGING FACE MCP SERVER
+###### PHASE 4: LOCAL CONTAINERIZED MODEL SERVER
 
 import json
 from transformers import pipeline
 
-class HuggingFaceMCPServer:
-    """Internal MCP Server class - no longer embedded as string"""
+class HuggingFaceContainerizedServer:
+    """Internal Containerized Server class"""
     def __init__(self, model_id):
         self.model_id = model_id
         self.model = None
@@ -18,25 +18,25 @@ class HuggingFaceMCPServer:
         if not self.model:
             self.load_model()
         result = self.model(text[:100])  # Limit input
-        return f"MCP: {str(result)[:50]}"  # Limit output
+        return f"Containerized: {str(result)[:50]}"  # Limit output
 
-class LocalHuggingFaceMCPServer:
+class LocalContainerizedModelServer:
     def __init__(self, model_id=None):
-        from phase_01_config.environment_setup import MCP_MODEL_ID
+        from phase_01_config.environment_setup import CONTAINERIZED_MODEL_ID
         
-        self.model_id = model_id or MCP_MODEL_ID
+        self.model_id = model_id or CONTAINERIZED_MODEL_ID
         self.model = None
-        self.mcp_server = None
+        self.containerized_server = None
         
     def start_server(self):
-        """Initialize MCP server directly - no subprocess or file creation"""
+        """Initialize containerized server directly - no subprocess or file creation"""
         try:
-            self.mcp_server = HuggingFaceMCPServer(self.model_id)
-            result = self.mcp_server.load_model()
+            self.containerized_server = HuggingFaceContainerizedServer(self.model_id)
+            result = self.containerized_server.load_model()
             print(f"✅ {result}")
             return True
         except Exception as e:
-            print(f"❌ MCP server start failed: {str(e)[:50]}")
+            print(f"❌ Containerized server start failed: {str(e)[:50]}")
             return False
     
     def predict(self, text):
@@ -94,22 +94,22 @@ class LocalHuggingFaceMCPServer:
             
             if "side effects" in text_lower:
                 common = ", ".join(drug_info["side_effects"]["common"])
-                return f"MCP: {drug_found.title()} side effects: {common}. Serious: {drug_info['side_effects']['serious'][0]}."
+                return f"Containerized: {drug_found.title()} side effects: {common}. Serious: {drug_info['side_effects']['serious'][0]}."
             elif "monitor" in text_lower:
                 monitoring = ", ".join(drug_info["monitoring"])
-                return f"MCP: Monitor {monitoring} when taking {drug_found}."
+                return f"Containerized: Monitor {monitoring} when taking {drug_found}."
             elif "about" in text_lower:
-                return f"MCP: {drug_found.title()} is a {drug_info['drug_class']}. {drug_info['mechanism']}."
+                return f"Containerized: {drug_found.title()} is a {drug_info['drug_class']}. {drug_info['mechanism']}."
             else:
-                return f"MCP: {drug_found.title()} is a {drug_info['drug_class']} medication."
+                return f"Containerized: {drug_found.title()} is a {drug_info['drug_class']} medication."
         
         # Fallback for unknown drugs
-        return f"MCP: Medical analysis for '{text[:40]}' - consult healthcare provider."
+        return f"Containerized: Medical analysis for '{text[:40]}' - consult healthcare provider."
     
     def stop_server(self):
         """Clean shutdown - no subprocess to terminate"""
-        if self.mcp_server:
-            self.mcp_server = None
-            print("✅ MCP server stopped")
+        if self.containerized_server:
+            self.containerized_server = None
+            print("✅ Containerized server stopped")
 
-print("✅ Phase 4: Local HuggingFace MCP Server loaded")
+print("✅ Phase 4: Local Containerized Model Server loaded")
