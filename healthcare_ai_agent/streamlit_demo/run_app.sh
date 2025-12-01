@@ -13,7 +13,7 @@ fi
 
 # Verify AWS credentials are configured
 echo "🔍 Verifying AWS credentials..."
-aws sts get-caller-identity --profile $AWS_PROFILE > /dev/null 2>&1
+aws sts get-caller-identity --profile "$AWS_PROFILE" > /dev/null 2>&1
 if [ $? -ne 0 ]; then
     echo "⚠️ AWS credentials not found or invalid for profile: $AWS_PROFILE"
     echo "Please configure AWS credentials:"
@@ -37,4 +37,4 @@ pip install -r requirements.txt --quiet
 
 # Run Streamlit app with AWS profile explicitly set
 echo "🚀 Launching Streamlit app with AWS profile: $AWS_PROFILE..."
-AWS_PROFILE=$AWS_PROFILE streamlit run healthcare_app.py
+AWS_PROFILE="$AWS_PROFILE" streamlit run healthcare_app.py
